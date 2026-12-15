@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Legal Search v6: Chạy demo",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "Mo_Demo_V6.cmd"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "HF_HOME": "${workspaceFolder}/staging/huy-hybrid-v6-qa-001/model-cache",
+          "HF_HUB_OFFLINE": "1",
+          "VTLS_VECTOR_BACKEND": "local"
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "dedicated",
+        "reveal": "always",
+        "clear": false
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    }
+  ]
+}

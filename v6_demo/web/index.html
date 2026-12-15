@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tra cứu pháp luật giao thông | Project 2</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="product">Legal Semantic Search · Project 2 · Demo hợp nhất</p>
+      <h1>Tra cứu pháp luật giao thông</h1>
+      <p class="snapshot"><strong>Bản thử nghiệm</strong><span>Mốc dữ liệu 01/01/2025</span></p>
+    </header>
+
+    <form id="search-form" class="card search-card">
+      <div class="question">
+        <label for="query">Bạn muốn tra cứu điều gì?</label>
+        <textarea id="query" name="query" rows="3" maxlength="1000" placeholder="Ví dụ: Lái xe ô tô vượt đèn đỏ bị xử lý ra sao?"></textarea>
+      </div>
+      <div class="examples" aria-label="Câu hỏi mẫu">
+        <button type="button" class="chip" data-query="Lái xe ô tô vượt đèn đỏ bị xử lý ra sao?">Đèn đỏ ô tô</button>
+        <button type="button" class="chip" data-query="Bao nhiêu tuổi mới được điều khiển xe mô tô?">Tuổi lái mô tô</button>
+        <button type="button" class="chip" data-query="Ở tốc độ đúng 60 km/h cần cách xe trước ít nhất bao nhiêu mét?">Khoảng cách 60 km/h</button>
+        <button type="button" class="chip" data-query="Xe máy đi ngược chiều trên đường một chiều bị phạt thế nào?">Xe máy đi ngược chiều</button>
+      </div>
+      <fieldset class="modes">
+        <legend>Chế độ tra cứu</legend>
+        <div class="mode-grid">
+          <label class="mode">
+            <span class="mode-head"><input type="radio" name="mode" value="bm25"> BM25</span>
+            <span id="bm25-status" class="status">Chưa nạp</span>
+          </label>
+          <label class="mode">
+            <span class="mode-head"><input type="radio" name="mode" value="dense"> Dense</span>
+            <span id="dense-status" class="status">Chưa nạp</span>
+            <span class="mode-hint" id="vector-backend">BGE-M3</span>
+          </label>
+          <label class="mode">
+            <span class="mode-head"><input type="radio" name="mode" value="hybrid" checked> Hybrid RRF</span>
+            <span id="hybrid-status" class="status">Chưa nạp</span>
+            <span class="mode-hint">BGE-M3 · k = 60</span>
+          </label>
+          <label class="mode">
+            <span class="mode-head"><input type="radio" name="mode" value="hybrid_rerank" disabled> Hybrid + Reranker</span>
+            <span id="hybrid_rerank-status" class="status">Tùy chọn</span>
+            <span class="mode-hint">Top-10</span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="rank-option">
+        <input type="checkbox" id="guided" checked>
+        Ưu tiên căn cứ khớp câu hỏi
+      </label>
+      <div class="search-filters">
+        <label for="law-filter">Văn bản
+          <select id="law-filter">
+            <option value="">Tất cả văn bản</option>
+            <option value="36/2024/QH15">Luật Trật tự, an toàn giao thông đường bộ</option>
+            <option value="35/2024/QH15">Luật Đường bộ</option>
+            <option value="168/2024/NĐ-CP">Nghị định 168/2024/NĐ-CP</option>
+            <option value="35/2024/TT-BGTVT">Thông tư 35/2024/TT-BGTVT</option>
+            <option value="38/2024/TT-BGTVT">Thông tư 38/2024/TT-BGTVT</option>
+            <option value="51/2024/TT-BGTVT">Thông tư 51/2024/TT-BGTVT và QCVN 41</option>
+          </select>
+        </label>
+        <label for="vehicle">Phương tiện dùng khi đối chiếu
+          <select id="vehicle">
+            <option value="">Theo câu hỏi</option>
+            <option value="car">Ô tô</option>
+            <option value="motorcycle">Xe máy / mô tô</option>
+            <option value="pedestrian">Người đi bộ</option>
+          </select>
+        </label>
+      </div>
+      <label class="rank-option">
+        <input type="checkbox" id="prefer-conditions" disabled>
+        <span id="condition-label">Ưu tiên điều kiện khoảng cách sau RRF</span>
+      </label>
+      <div class="controls">
+        <label class="limit" for="top-k">Số kết quả
+          <select id="top-k" name="top_k">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10" selected>10</option>
+          </select>
+        </label>
+        <button type="button" id="preload">Nạp trước chế độ đã chọn</button>
+        <button type="button" id="compare-button">So sánh 4 chế độ</button>
+        <button type="submit" id="search-button" class="primary">Tra cứu</button>
+      </div>
+    </form>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <p id="selection-status" class="result-meta" aria-live="polite"></p>
+    <details class="card comparison-guide">
+      <summary>Cách đánh giá kết quả tra cứu</summary>
+      <p>Với cùng một câu hỏi và số kết quả, hãy xem căn cứ đúng xuất hiện ở hạng mấy, có đúng đối tượng và điều kiện áp dụng hay không, rồi mới so thời gian trả kết quả. Điểm xếp hạng của các chế độ dùng thang đo khác nhau.</p>
+      <p>Bỏ chọn “Ưu tiên căn cứ khớp câu hỏi” để so thứ hạng gốc. Khi thẻ đầu mở một điều khoản đọc kèm, hãy đọc đoạn dẫn và vị trí nguồn đi cùng trích đoạn.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Kết quả Project 2 trên 16 câu có căn cứ đã được Codex gán nhãn. Chưa được rà độc lập.</caption>
+          <thead><tr><th scope="col">Chế độ</th><th scope="col">Recall@10</th><th scope="col">nDCG@10</th><th scope="col">p95</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">BM25</th><td>95,83%</td><td>0,9698</td><td>0,14 giây</td></tr>
+            <tr><th scope="row">Dense</th><td>90,63%</td><td>0,9483</td><td>0,59 giây</td></tr>
+            <tr><th scope="row">Hybrid RRF</th><td>96,88%</td><td>0,9778</td><td>0,45 giây</td></tr>
+            <tr><th scope="row">Hybrid + Reranker</th><td>96,88%</td><td>0,9832</td><td>21,93 giây</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Recall@10 đo phần căn cứ đã biết xuất hiện trong 10 kết quả. nDCG@10 ưu tiên căn cứ đúng ở đầu danh sách. p95 là độ trễ đo qua API trên 19 câu. Bảng dùng các chế độ gốc với tùy chọn thử nghiệm tắt.</p>
+    </details>
+    <section id="comparison" aria-label="So sánh cùng câu hỏi"></section>
+    <section id="results" aria-label="Kết quả tra cứu" aria-busy="false"></section>
+    <footer><p>139 căn cứ truy hồi từ 6 văn bản trong bộ dữ liệu v6.</p><p>Nguồn và tình trạng áp dụng đang chờ rà soát pháp lý.</p></footer>
+  </main>
+</body>
+</html>

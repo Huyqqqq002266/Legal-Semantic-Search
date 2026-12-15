@@ -1,0 +1,42 @@
+services:
+  app:
+    build: .
+    depends_on:
+      - qdrant
+    environment:
+      VTLS_BM25_ZIP: /inputs/bm25/vtls-bm25s-subset-v2-001.zip
+      VTLS_HYBRID_ZIP: /inputs/handoff/vtls-retrieval-v6-hybrid-handoff-003.zip
+      VTLS_DEMO_RUNTIME: /tmp/vtls-runtime
+      VTLS_VECTOR_BACKEND: qdrant
+      VTLS_QDRANT_URL: http://qdrant:6333
+      VTLS_ENABLE_RERANK: "${VTLS_ENABLE_RERANK:-0}"
+      HF_HOME: /model-cache
+    volumes:
+      - type: bind
+        source: "${VTLS_BM25_DIR:?Set VTLS_BM25_DIR}"
+        target: /inputs/bm25
+        read_only: true
+      - type: bind
+        source: "${VTLS_HANDOFF_DIR:?Set VTLS_HANDOFF_DIR}"
+        target: /inputs/handoff
+        read_only: true
+      - type: bind
+        source: "${VTLS_MODEL_CACHE:?Set VTLS_MODEL_CACHE}"
+        target: /model-cache
+        read_only: true
+    ports:
+      - "127.0.0.1:${VTLS_DEMO_PORT:-8502}:8502"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8502/healthz', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - qdrant-v6:/qdrant/storage
+
+volumes:
+  qdrant-v6:

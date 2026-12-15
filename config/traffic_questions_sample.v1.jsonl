@@ -1,0 +1,150 @@
+{"question_id":"TQ001","topic":"traffic_signals","question_type":"direct","question":"Đèn đỏ trong trường hợp nào được phép rẽ phải?"}
+{"question_id":"TQ002","topic":"traffic_signals","question_type":"paraphrase","question":"Đèn vừa chuyển vàng, tôi đã sát vạch rồi thì nên xử lý thế nào?"}
+{"question_id":"TQ003","topic":"traffic_signals","question_type":"scenario","question":"Đèn mũi tên xanh cho rẽ phải nhưng đèn chính đang đỏ, xe cần theo tín hiệu nào?"}
+{"question_id":"TQ004","topic":"traffic_signals","question_type":"direct","question":"Hiệu lệnh của cảnh sát giao thông được ưu tiên ra sao khi khác với đèn tín hiệu?"}
+{"question_id":"TQ005","topic":"traffic_signals","question_type":"paraphrase","question":"Gặp đèn vàng nhấp nháy ở ngã tư thì mình đi thế nào?"}
+{"question_id":"TQ006","topic":"traffic_signals","question_type":"scenario","question":"Tôi đến giao lộ không có đèn, có xe đang tới từ bên phải; cần áp dụng quy tắc nhường đường nào?"}
+{"question_id":"TQ007","topic":"traffic_signals","question_type":"direct","question":"Khi vào vòng xuyến, người lái xe phải nhường đường cho xe nào?"}
+{"question_id":"TQ008","topic":"traffic_signals","question_type":"paraphrase","question":"Phía trước đang ùn tắc mà đèn xanh, tôi có nên đi vào giữa ngã tư không?"}
+{"question_id":"TQ009","topic":"traffic_signals","question_type":"scenario","question":"Đường không kẻ vạch dừng, tôi gặp đèn đỏ thì cần dừng ở vị trí nào?"}
+{"question_id":"TQ010","topic":"traffic_signals","question_type":"direct","question":"Biển báo tạm thời và biển cố định chỉ dẫn khác nhau thì áp dụng thế nào?"}
+{"question_id":"TQ011","topic":"traffic_signals","question_type":"paraphrase","question":"Có vạch mắt võng trước ngã tư, dừng chờ đèn đỏ ở đó được không?"}
+{"question_id":"TQ012","topic":"traffic_signals","question_type":"scenario","question":"Đường có biển cấm rẽ trái nhưng cảnh sát giao thông ra hiệu cho rẽ; tôi cần làm theo chỉ dẫn nào?"}
+{"question_id":"TQ013","topic":"traffic_signals","question_type":"direct","question":"Quay đầu xe tại nút giao có đèn tín hiệu cần tuân thủ quy định nào?"}
+{"question_id":"TQ014","topic":"traffic_signals","question_type":"paraphrase","question":"Người đi bộ đang qua vạch sang đường thì xe máy phải nhường ra sao?"}
+{"question_id":"TQ015","topic":"traffic_signals","question_type":"scenario","question":"Đèn tín hiệu bị tắt ở ngã tư, người lái xe cần quan sát và đi theo quy tắc nào?"}
+{"question_id":"TQ016","topic":"speed_distance","question_type":"direct","question":"Trong khu đông dân cư, ô tô được chạy tối đa bao nhiêu km/h?"}
+{"question_id":"TQ017","topic":"speed_distance","question_type":"paraphrase","question":"Ngoài khu đông dân cư thì xe máy cần theo giới hạn tốc độ nào?"}
+{"question_id":"TQ018","topic":"speed_distance","question_type":"scenario","question":"Biển báo ghi tốc độ thấp hơn mức chung trên tuyến; tôi phải áp dụng mức nào?"}
+{"question_id":"TQ019","topic":"speed_distance","question_type":"direct","question":"Tốc độ tối đa trên đường có dải phân cách và nhiều làn được xác định thế nào?"}
+{"question_id":"TQ020","topic":"speed_distance","question_type":"paraphrase","question":"Đường hai chiều trong thành phố không có dải phân cách thì xe con chạy tối đa bao nhiêu?"}
+{"question_id":"TQ021","topic":"speed_distance","question_type":"scenario","question":"Tôi lái xe tải trên đường ngoài khu dân cư; cần tra giới hạn tốc độ áp dụng cho loại xe này ở đâu?"}
+{"question_id":"TQ022","topic":"speed_distance","question_type":"direct","question":"Trên cao tốc, tốc độ tối thiểu và tối đa được xác định theo biển nào?"}
+{"question_id":"TQ023","topic":"speed_distance","question_type":"paraphrase","question":"Trời mưa lớn, tôi có nên chạy đúng tốc độ tối đa ghi trên biển không?"}
+{"question_id":"TQ024","topic":"speed_distance","question_type":"scenario","question":"Tôi đang chạy đúng 60 km/h; khoảng cách an toàn với xe phía trước cần tra thế nào?"}
+{"question_id":"TQ025","topic":"speed_distance","question_type":"direct","question":"Ở tốc độ 80 km/h trên đường khô ráo, khoảng cách an toàn tối thiểu là bao nhiêu?"}
+{"question_id":"TQ026","topic":"speed_distance","question_type":"paraphrase","question":"Chạy 81 km/h thì khoảng cách cần giữ có khác lúc chạy 80 km/h không?"}
+{"question_id":"TQ027","topic":"speed_distance","question_type":"scenario","question":"Đường có sương mù và trơn, tôi cần đối chiếu quy tắc nào về tốc độ và khoảng cách?"}
+{"question_id":"TQ028","topic":"speed_distance","question_type":"direct","question":"Ô tô chạy quá tốc độ 10 km/h thì tra quy định xử phạt ở đâu?"}
+{"question_id":"TQ029","topic":"speed_distance","question_type":"paraphrase","question":"Biển tốc độ áp dụng riêng cho từng làn thì người lái xe đọc và làm theo thế nào?"}
+{"question_id":"TQ030","topic":"speed_distance","question_type":"scenario","question":"Camera ghi lại xe chạy quá tốc độ, tôi muốn tra quy trình xử lý phạt nguội ở văn bản nào?"}
+{"question_id":"TQ031","topic":"lanes_turning","question_type":"direct","question":"Khi chuyển làn, người lái xe phải báo hiệu trước như thế nào?"}
+{"question_id":"TQ032","topic":"lanes_turning","question_type":"paraphrase","question":"Đường có vạch liền thì tôi lấn làn để vượt xe phía trước được không?"}
+{"question_id":"TQ033","topic":"lanes_turning","question_type":"scenario","question":"Tôi chuẩn bị rẽ trái ở nơi giao nhau có nhiều xe; cần nhường đường cho những phương tiện nào?"}
+{"question_id":"TQ034","topic":"lanes_turning","question_type":"direct","question":"Rẽ phải ở nơi có làn riêng và mũi tên chỉ hướng thì phải đi theo dấu hiệu nào?"}
+{"question_id":"TQ035","topic":"lanes_turning","question_type":"paraphrase","question":"Ở giao lộ không có biển cấm quay đầu, tôi có được quay đầu xe không?"}
+{"question_id":"TQ036","topic":"lanes_turning","question_type":"scenario","question":"Tôi đi tới khúc cua khuất tầm nhìn và gặp xe chạy chậm; có được vượt không?"}
+{"question_id":"TQ037","topic":"lanes_turning","question_type":"direct","question":"Người lái xe có thể vượt bên phải trong những trường hợp nào?"}
+{"question_id":"TQ038","topic":"lanes_turning","question_type":"paraphrase","question":"Xe máy có được đi vào làn dành cho ô tô không?"}
+{"question_id":"TQ039","topic":"lanes_turning","question_type":"scenario","question":"Tôi đi ô tô vào làn xe buýt ngoài giờ cao điểm; cần kiểm tra quy định và biển báo nào?"}
+{"question_id":"TQ040","topic":"lanes_turning","question_type":"direct","question":"Khi nhập vào đường cao tốc, xe từ đường nhánh phải nhường đường ra sao?"}
+{"question_id":"TQ041","topic":"lanes_turning","question_type":"paraphrase","question":"Lỡ qua lối ra cao tốc rồi, tôi lùi xe lại được không?"}
+{"question_id":"TQ042","topic":"lanes_turning","question_type":"scenario","question":"Đường một chiều có nhiều làn, tôi cần xác định làn phù hợp cho xe của mình thế nào?"}
+{"question_id":"TQ043","topic":"lanes_turning","question_type":"direct","question":"Rẽ tại giao lộ từ làn không đúng hướng bị xử lý theo quy định nào?"}
+{"question_id":"TQ044","topic":"lanes_turning","question_type":"paraphrase","question":"Làn đường dành riêng cho một loại xe thì xe khác có được đi vào không?"}
+{"question_id":"TQ045","topic":"lanes_turning","question_type":"scenario","question":"Tôi bắt đầu chạy xe từ chỗ đỗ ra làn đường; cần báo hiệu và nhường xe đang đi thế nào?"}
+{"question_id":"TQ046","topic":"stopping_parking","question_type":"direct","question":"Dừng xe và đỗ xe được phân biệt theo quy định nào?"}
+{"question_id":"TQ047","topic":"stopping_parking","question_type":"paraphrase","question":"Tôi tấp vào lề đón người vài phút thì là dừng hay đỗ xe?"}
+{"question_id":"TQ048","topic":"stopping_parking","question_type":"scenario","question":"Tôi muốn đỗ xe gần ngã tư; cần kiểm tra giới hạn khoảng cách nào?"}
+{"question_id":"TQ049","topic":"stopping_parking","question_type":"direct","question":"Dừng, đỗ xe gần cầu, gầm cầu hoặc nơi dành cho người đi bộ có bị hạn chế không?"}
+{"question_id":"TQ050","topic":"stopping_parking","question_type":"paraphrase","question":"Xe buýt đang vào điểm dừng, tôi có được dừng ngay phía sau để đón khách không?"}
+{"question_id":"TQ051","topic":"stopping_parking","question_type":"scenario","question":"Tôi thấy xe máy đỗ trên vỉa hè; quy định nào xác định có được phép không?"}
+{"question_id":"TQ052","topic":"stopping_parking","question_type":"direct","question":"Trên đường một chiều, xe có thể đỗ ở bên trái trong trường hợp nào?"}
+{"question_id":"TQ053","topic":"stopping_parking","question_type":"paraphrase","question":"Đỗ xe trên đường dốc thì cần làm gì để xe không tự trôi?"}
+{"question_id":"TQ054","topic":"stopping_parking","question_type":"scenario","question":"Trong hầm đường bộ không có chỗ dừng khẩn cấp, xe gặp sự cố thì cần xử lý theo quy tắc nào?"}
+{"question_id":"TQ055","topic":"stopping_parking","question_type":"direct","question":"Dừng xe trên làn khẩn cấp của cao tốc được quy định ra sao?"}
+{"question_id":"TQ056","topic":"stopping_parking","question_type":"paraphrase","question":"Xe giao hàng dừng sát đường để bốc hàng có cần bật tín hiệu cảnh báo không?"}
+{"question_id":"TQ057","topic":"stopping_parking","question_type":"scenario","question":"Tôi định dừng ngay trước vạch sang đường để đón khách; cần tra quy định nào?"}
+{"question_id":"TQ058","topic":"stopping_parking","question_type":"direct","question":"Xe gặp sự cố buộc phải dừng trên đường cần đặt cảnh báo thế nào?"}
+{"question_id":"TQ059","topic":"stopping_parking","question_type":"paraphrase","question":"Đỗ xe chắn lối ra vào nhà người khác thì bị xử lý theo quy định nào?"}
+{"question_id":"TQ060","topic":"stopping_parking","question_type":"scenario","question":"Xe đỗ sai quy định và gây cản trở giao thông; cơ quan chức năng có thể xử lý thế nào?"}
+{"question_id":"TQ061","topic":"licence","question_type":"direct","question":"Điều kiện về độ tuổi để điều khiển xe gắn máy được quy định ở đâu?"}
+{"question_id":"TQ062","topic":"licence","question_type":"paraphrase","question":"Bao nhiêu tuổi thì được lái xe mô tô?"}
+{"question_id":"TQ063","topic":"licence","question_type":"scenario","question":"Con tôi 17 tuổi muốn học lái ô tô; cần đối chiếu điều kiện nào?"}
+{"question_id":"TQ064","topic":"licence","question_type":"direct","question":"Giấy phép lái xe hạng B số tự động được điều khiển những loại xe nào?"}
+{"question_id":"TQ065","topic":"licence","question_type":"paraphrase","question":"Đi xe máy hoặc ô tô cần mang theo những giấy tờ gì?"}
+{"question_id":"TQ066","topic":"licence","question_type":"scenario","question":"Giấy phép lái xe của tôi đã hết hạn; cần tra điều kiện cấp đổi và việc lái xe trong lúc chờ ra sao?"}
+{"question_id":"TQ067","topic":"licence","question_type":"direct","question":"Khi nào người lái xe cần đổi giấy phép lái xe?"}
+{"question_id":"TQ068","topic":"licence","question_type":"paraphrase","question":"Mất bằng lái thì xin cấp lại ở đâu và cần giấy tờ gì?"}
+{"question_id":"TQ069","topic":"licence","question_type":"scenario","question":"Tôi có giấy phép lái xe quốc tế do Việt Nam cấp và đang ở Việt Nam; giấy phép này được sử dụng thế nào?"}
+{"question_id":"TQ070","topic":"licence","question_type":"direct","question":"Giấy phép lái xe do nước ngoài cấp được sử dụng tại Việt Nam trong trường hợp nào?"}
+{"question_id":"TQ071","topic":"licence","question_type":"paraphrase","question":"Người tập lái ô tô phải có ai ngồi kèm và hướng dẫn?"}
+{"question_id":"TQ072","topic":"licence","question_type":"scenario","question":"Tôi thi sát hạch không đạt một phần; muốn biết có được bảo lưu kết quả không thì tra ở đâu?"}
+{"question_id":"TQ073","topic":"licence","question_type":"direct","question":"Quy định về điểm trên giấy phép lái xe và việc trừ điểm nằm trong văn bản nào?"}
+{"question_id":"TQ074","topic":"licence","question_type":"paraphrase","question":"Các hạng bằng lái ô tô hiện được phân loại theo quy định nào?"}
+{"question_id":"TQ075","topic":"licence","question_type":"scenario","question":"Tôi có bằng cho một nhóm xe nhưng muốn lái xe thuộc nhóm cao hơn; cần kiểm tra điều kiện gì?"}
+{"question_id":"TQ076","topic":"penalties","question_type":"direct","question":"Ô tô vượt đèn đỏ bị xử phạt theo điều khoản nào?"}
+{"question_id":"TQ077","topic":"penalties","question_type":"paraphrase","question":"Đi xe máy vượt đèn đỏ thì bị phạt ra sao?"}
+{"question_id":"TQ078","topic":"penalties","question_type":"scenario","question":"Tôi chạy xe máy ngược chiều trên đường một chiều; cần tra mức xử lý nào?"}
+{"question_id":"TQ079","topic":"penalties","question_type":"direct","question":"Lái xe sau khi uống rượu bia bị xử phạt theo văn bản nào?"}
+{"question_id":"TQ080","topic":"penalties","question_type":"paraphrase","question":"Từ chối đo nồng độ cồn khi được yêu cầu thì bị xử lý thế nào?"}
+{"question_id":"TQ081","topic":"penalties","question_type":"scenario","question":"Tôi đang chạy xe máy và nghe điện thoại cầm tay; hành vi này được quy định xử phạt ở đâu?"}
+{"question_id":"TQ082","topic":"penalties","question_type":"direct","question":"Không đội mũ bảo hiểm khi đi xe máy bị phạt theo quy định nào?"}
+{"question_id":"TQ083","topic":"penalties","question_type":"paraphrase","question":"Chạy quá tốc độ thì mức phạt được chia theo ngưỡng nào?"}
+{"question_id":"TQ084","topic":"penalties","question_type":"scenario","question":"Tôi rẽ mà không nhường đường và xảy ra va chạm; cần đối chiếu quy định xử phạt nào?"}
+{"question_id":"TQ085","topic":"penalties","question_type":"direct","question":"Lùi xe trên đường cao tốc bị xử lý theo điều khoản nào?"}
+{"question_id":"TQ086","topic":"penalties","question_type":"paraphrase","question":"Đi sai làn đường thì tra mức phạt ở đâu?"}
+{"question_id":"TQ087","topic":"penalties","question_type":"scenario","question":"Hành khách trên ô tô không thắt dây an toàn; trường hợp này bị xử lý thế nào?"}
+{"question_id":"TQ088","topic":"penalties","question_type":"direct","question":"Xe quá hạn đăng kiểm hoặc giấy tờ kiểm định bị xử lý theo quy định nào?"}
+{"question_id":"TQ089","topic":"penalties","question_type":"paraphrase","question":"Không có giấy phép lái xe phù hợp với loại xe đang điều khiển thì sao?"}
+{"question_id":"TQ090","topic":"penalties","question_type":"scenario","question":"Tôi nhận thông báo vi phạm giao thông và muốn nộp phạt trực tuyến; trình tự tra cứu ở đâu?"}
+{"question_id":"TQ091","topic":"vehicle_safety","question_type":"direct","question":"Người ngồi sau xe máy có phải đội mũ bảo hiểm không?"}
+{"question_id":"TQ092","topic":"vehicle_safety","question_type":"paraphrase","question":"Trẻ em ngồi trên xe máy cần tuân thủ quy định an toàn nào?"}
+{"question_id":"TQ093","topic":"vehicle_safety","question_type":"scenario","question":"Tôi chở gia đình bằng ô tô; hành khách ở các hàng ghế cần thắt dây an toàn ra sao?"}
+{"question_id":"TQ094","topic":"vehicle_safety","question_type":"direct","question":"Quy định về thiết bị an toàn cho trẻ em trên ô tô được tra ở đâu?"}
+{"question_id":"TQ095","topic":"vehicle_safety","question_type":"paraphrase","question":"Chở thêm người trên xe máy vượt số chỗ thì xử lý thế nào?"}
+{"question_id":"TQ096","topic":"vehicle_safety","question_type":"scenario","question":"Tôi chở một món hàng cồng kềnh trên xe máy; cần kiểm tra giới hạn nào để bảo đảm an toàn?"}
+{"question_id":"TQ097","topic":"vehicle_safety","question_type":"direct","question":"Che khuất hoặc làm mờ biển số xe bị xử lý theo quy định nào?"}
+{"question_id":"TQ098","topic":"vehicle_safety","question_type":"paraphrase","question":"Xe máy thiếu gương chiếu hậu thì có được lưu thông không?"}
+{"question_id":"TQ099","topic":"vehicle_safety","question_type":"scenario","question":"Tôi muốn lắp thêm đèn phụ cho xe; cần đối chiếu quy định nào về thiết bị và kết cấu xe?"}
+{"question_id":"TQ100","topic":"vehicle_safety","question_type":"direct","question":"Tự ý thay đổi ống xả xe máy có thể bị xử lý theo quy định nào?"}
+{"question_id":"TQ101","topic":"vehicle_safety","question_type":"paraphrase","question":"Đi xe đạp ban đêm cần có đèn hoặc thiết bị cảnh báo gì?"}
+{"question_id":"TQ102","topic":"vehicle_safety","question_type":"scenario","question":"Tôi đi xe đạp điện đi học; muốn biết yêu cầu an toàn và giấy tờ áp dụng ở đâu?"}
+{"question_id":"TQ103","topic":"vehicle_safety","question_type":"direct","question":"Xe đạp điện và xe máy điện được phân biệt theo tiêu chí nào?"}
+{"question_id":"TQ104","topic":"vehicle_safety","question_type":"paraphrase","question":"Chở hàng bằng xe máy mà che khuất tầm nhìn thì có vi phạm không?"}
+{"question_id":"TQ105","topic":"vehicle_safety","question_type":"scenario","question":"Tôi chở trẻ nhỏ cùng hành lý trên xe máy; cần tra những quy định an toàn nào?"}
+{"question_id":"TQ106","topic":"priority_yielding","question_type":"direct","question":"Xe ưu tiên đang phát tín hiệu làm nhiệm vụ được quyền ưu tiên như thế nào?"}
+{"question_id":"TQ107","topic":"priority_yielding","question_type":"paraphrase","question":"Tàu sắp tới và rào chắn đường sắt đang hạ, xe phải dừng ở đâu?"}
+{"question_id":"TQ108","topic":"priority_yielding","question_type":"scenario","question":"Tôi sắp qua vạch sang đường khi có người đi bộ; cần nhường đường ra sao?"}
+{"question_id":"TQ109","topic":"priority_yielding","question_type":"direct","question":"Xe từ trong ngõ hoặc lối ra khu dân cư đi vào đường chính phải nhường thế nào?"}
+{"question_id":"TQ110","topic":"priority_yielding","question_type":"paraphrase","question":"Hai xe gặp nhau ở cầu hẹp thì xe nào phải nhường?"}
+{"question_id":"TQ111","topic":"priority_yielding","question_type":"scenario","question":"Xe lên dốc và xe xuống dốc gặp nhau trên đoạn đường hẹp; cần áp dụng quy tắc nào?"}
+{"question_id":"TQ112","topic":"priority_yielding","question_type":"direct","question":"Xe được bật đèn ưu tiên nhưng không phát còi hoặc tín hiệu làm nhiệm vụ thì quyền ưu tiên được xác định ra sao?"}
+{"question_id":"TQ113","topic":"priority_yielding","question_type":"paraphrase","question":"Đường phía trước kẹt xe, nếu đi tiếp sẽ chắn ngã tư thì tôi nên xử lý thế nào?"}
+{"question_id":"TQ114","topic":"priority_yielding","question_type":"scenario","question":"Tôi nhập làn cao tốc từ nhánh nối và có xe chạy thẳng phía sau; cần nhường đường ra sao?"}
+{"question_id":"TQ115","topic":"priority_yielding","question_type":"direct","question":"Khi chuẩn bị ra khỏi cao tốc, người lái xe cần tuân thủ quy tắc nào?"}
+{"question_id":"TQ116","topic":"priority_yielding","question_type":"paraphrase","question":"Ngã tư không có biển báo thì xe bên nào thường được đi trước, cần tra quy định nào?"}
+{"question_id":"TQ117","topic":"priority_yielding","question_type":"scenario","question":"Tôi đi tới giao lộ có biển báo đường ưu tiên nhưng đèn tín hiệu cũng đang hoạt động; cần đối chiếu dấu hiệu nào?"}
+{"question_id":"TQ118","topic":"priority_yielding","question_type":"direct","question":"Khi đi qua đoạn đường đang thi công, hiệu lệnh và biển báo tạm thời được áp dụng thế nào?"}
+{"question_id":"TQ119","topic":"priority_yielding","question_type":"paraphrase","question":"Đường không có vỉa hè, người đi bộ nên đi ở đâu và xe phải lưu ý gì?"}
+{"question_id":"TQ120","topic":"priority_yielding","question_type":"scenario","question":"Tôi đi xe đạp qua giao lộ cùng lúc với ô tô rẽ; cần tìm quy tắc nhường đường nào?"}
+{"question_id":"TQ121","topic":"prohibited_behaviour","question_type":"direct","question":"Điều khiển phương tiện sau khi sử dụng rượu bia bị cấm theo quy định nào?"}
+{"question_id":"TQ122","topic":"prohibited_behaviour","question_type":"paraphrase","question":"Trong người có ma túy mà vẫn lái xe thì bị xử lý ra sao?"}
+{"question_id":"TQ123","topic":"prohibited_behaviour","question_type":"scenario","question":"Tôi vừa lái xe vừa cầm điện thoại xem bản đồ; cần tra quy định nào?"}
+{"question_id":"TQ124","topic":"prohibited_behaviour","question_type":"direct","question":"Người đi xe máy có được đeo tai nghe khi đang điều khiển xe không?"}
+{"question_id":"TQ125","topic":"prohibited_behaviour","question_type":"paraphrase","question":"Ban đêm trong khu dân cư có được bấm còi liên tục không?"}
+{"question_id":"TQ126","topic":"prohibited_behaviour","question_type":"scenario","question":"Tôi bật đèn pha khi có xe đi ngược chiều; quy định nào áp dụng cho việc sử dụng đèn?"}
+{"question_id":"TQ127","topic":"prohibited_behaviour","question_type":"direct","question":"Khi đi trong hầm đường bộ, người lái xe phải sử dụng đèn theo yêu cầu nào?"}
+{"question_id":"TQ128","topic":"prohibited_behaviour","question_type":"paraphrase","question":"Ngồi trên ô tô ném rác hoặc đồ vật ra đường có bị cấm không?"}
+{"question_id":"TQ129","topic":"prohibited_behaviour","question_type":"scenario","question":"Nhóm bạn tổ chức đua xe trên đường công cộng; hành vi này được xử lý theo quy định nào?"}
+{"question_id":"TQ130","topic":"prohibited_behaviour","question_type":"direct","question":"Đi ngược chiều trên đường một chiều thuộc nhóm hành vi vi phạm nào?"}
+{"question_id":"TQ131","topic":"prohibited_behaviour","question_type":"paraphrase","question":"Đang chạy xe, dùng điện thoại gắn trên giá đỡ để xem bản đồ có cần lưu ý quy định nào?"}
+{"question_id":"TQ132","topic":"prohibited_behaviour","question_type":"scenario","question":"Chủ xe giao xe cho người chưa đủ điều kiện lái; trách nhiệm được xác định thế nào?"}
+{"question_id":"TQ133","topic":"prohibited_behaviour","question_type":"direct","question":"Tự ý thay đổi kết cấu xe cơ giới bị xử lý theo quy định nào?"}
+{"question_id":"TQ134","topic":"prohibited_behaviour","question_type":"paraphrase","question":"Dừng xe chắn làn để nói chuyện làm ùn tắc có thể bị xử lý không?"}
+{"question_id":"TQ135","topic":"prohibited_behaviour","question_type":"scenario","question":"Tôi không chấp hành hiệu lệnh của người điều khiển giao thông; cần tra quy định xử lý nào?"}
+{"question_id":"TQ136","topic":"accidents_procedures","question_type":"direct","question":"Sau khi xảy ra va chạm giao thông, người liên quan cần thực hiện nghĩa vụ gì?"}
+{"question_id":"TQ137","topic":"accidents_procedures","question_type":"paraphrase","question":"Va quẹt nhẹ, hai bên không ai bị thương thì có cần báo cơ quan chức năng không?"}
+{"question_id":"TQ138","topic":"accidents_procedures","question_type":"scenario","question":"Tôi gặp tai nạn có người bị thương; cần gọi cơ quan nào và giữ hiện trường ra sao?"}
+{"question_id":"TQ139","topic":"accidents_procedures","question_type":"direct","question":"Rời khỏi hiện trường sau tai nạn giao thông bị xử lý theo quy định nào?"}
+{"question_id":"TQ140","topic":"accidents_procedures","question_type":"paraphrase","question":"Tai nạn làm xe chắn đường, có được di chuyển xe trước khi lực lượng chức năng tới không?"}
+{"question_id":"TQ141","topic":"accidents_procedures","question_type":"scenario","question":"Tôi chứng kiến một vụ va chạm; cần tra nghĩa vụ hỗ trợ người bị nạn ở đâu?"}
+{"question_id":"TQ142","topic":"accidents_procedures","question_type":"direct","question":"Sau tai nạn, các bên cần cung cấp hoặc trao đổi thông tin gì?"}
+{"question_id":"TQ143","topic":"accidents_procedures","question_type":"paraphrase","question":"Muốn xin trích lục hồ sơ vụ tai nạn thì liên hệ cơ quan nào?"}
+{"question_id":"TQ144","topic":"accidents_procedures","question_type":"scenario","question":"Tôi không đồng ý với nội dung biên bản vi phạm sau va chạm; có thể trình bày ý kiến thế nào?"}
+{"question_id":"TQ145","topic":"accidents_procedures","question_type":"direct","question":"Thủ tục khiếu nại quyết định xử phạt giao thông được quy định ở đâu?"}
+{"question_id":"TQ146","topic":"accidents_procedures","question_type":"paraphrase","question":"Có thông báo phạt nguội nhưng tôi không phải người lái xe lúc đó; cần làm gì?"}
+{"question_id":"TQ147","topic":"accidents_procedures","question_type":"scenario","question":"Xe bị tạm giữ sau vi phạm; tôi cần tra thủ tục và thời hạn nhận lại xe ở đâu?"}
+{"question_id":"TQ148","topic":"accidents_procedures","question_type":"direct","question":"Khi giấy phép lái xe bị tạm giữ, trình tự nhận lại được quy định thế nào?"}
+{"question_id":"TQ149","topic":"accidents_procedures","question_type":"paraphrase","question":"Sau tai nạn, trách nhiệm bồi thường thiệt hại được xác định theo căn cứ nào?"}
+{"question_id":"TQ150","topic":"accidents_procedures","question_type":"scenario","question":"Hai bên có camera hành trình nhưng bất đồng về lỗi; cơ quan nào xác minh và tiếp nhận dữ liệu?"}

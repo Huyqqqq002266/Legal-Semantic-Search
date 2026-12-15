@@ -1,0 +1,16 @@
+{
+  "schema": "external-baseline-reference.v1",
+  "status": "external_artifact_not_committed",
+  "snapshot": "2025-01-01",
+  "records": 2374,
+  "filename": "baseline-8529-20261215-195848+0700.zip",
+  "sha256": "c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d",
+  "source": "HANDOFF-RESULT.md reported by Huy on 2026-12-15",
+  "reported_verification": "four modes live, independent source/data on same Windows machine; shared venv/model cache",
+  "limitations": [
+    "Not tested in this branch-integration session",
+    "Clean offline install missing annotated-doc==0.0.5 wheel in handoff report",
+    "No cross-machine or real-browser acceptance in handoff report",
+    "Runtime source dependencies under ignored staging are not yet published as v9 source in these branches"
+  ]
+}
