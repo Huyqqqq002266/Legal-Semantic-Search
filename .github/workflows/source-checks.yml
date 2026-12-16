@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install lightweight test dependencies
-        run: python -m pip install 'fastapi>=0.115,<1' 'httpx>=0.27,<1' 'numpy>=1.26,<3' 'qdrant-client>=1.12,<2'
+        run: python -m pip install 'fastapi>=0.115,<1' 'httpx>=0.27,<1' 'numpy>=1.26,<3' 'qdrant-client>=1.12,<2' 'uvicorn>=0.30,<1'
       - name: Parse tracked Python sources
         run: |
           python -B - <<'PY'
