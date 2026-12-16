@@ -1,0 +1,20 @@
+{
+  "bm25_zip": "vtls-bm25s-subset-v2-001.zip",
+  "bm25_zip_sha256": "00e966c92a655f6405a64f4cb352eef89252508ecb75e1bd6bce6f66a63538cb",
+  "hybrid_zip": "vtls-retrieval-v6-hybrid-handoff-003.zip",
+  "hybrid_zip_sha256": "679ee70838e228dd00dbe916e0ddb64a58c38c7173d5b0e5a83ed6150b053cb0",
+  "hybrid_version": "vtls-retrieval-v6-hybrid-handoff.v3",
+  "index_version": "vtls-bm25s-subset.v2",
+  "index_manifest_sha256": "58c05ef0f6c2bb39d4a6af8d62d5520843c028e538a0b5d8abeb2ce5d3589c5f",
+  "dataset_version": "vtls-subset-experimental.v6-candidate.1",
+  "dataset_manifest_sha256": "47b23b4f8742a308f32b4c1efd0d7749a81a8aae792459b95e7035490802bdfc",
+  "queries_manifest_sha256": "f8cc9257c410c8eb578d43a0bd1912e3aa5c572829be5e33d7ee0a2045e546f0",
+  "dense_manifest_sha256": "b940c193b28b5a3bc25924abd08da6da601012a5302817a8a059c0b00cc65313",
+  "snapshot": "2025-01-01",
+  "targets": 139,
+  "model": "BAAI/bge-m3",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "rrf_k": 60
+}

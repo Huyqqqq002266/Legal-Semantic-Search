@@ -27,6 +27,16 @@
       "runOptions": {
         "instanceLimit": 1
       }
+    },
+    {
+      "label": "Legal Search v9: Chạy demo",
+      "type": "shell",
+      "command": "${workspaceFolder}/Mo_Demo_V9.cmd",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
     }
   ]
 }

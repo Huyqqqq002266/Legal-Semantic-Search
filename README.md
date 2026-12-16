@@ -2,11 +2,17 @@
 
 Tra cứu pháp luật giao thông tiếng Việt theo snapshot **01/01/2025**, với BM25, Dense BGE-M3, Hybrid RRF và Cross-Encoder Reranker.
 
+## Demo v9 (baseline 8529)
+
+Source, cấu hình, giao diện và lock của bản **2.374 bản ghi / 7 nguồn** đã được đưa vào [demo_v9](demo_v9/README.md). Chuẩn bị hai ZIP và cache đúng revision theo hướng dẫn, rồi mở **Mo_Demo_V9.cmd** ở gốc repo (mặc định cổng 8530). Source Git không kèm weights hoặc hai ZIP dữ liệu.
+
+Đây là tích hợp baseline hiện có, chưa sửa các khoảng trống dữ liệu/thẻ trả lời và chưa xác nhận lại bốn mode live trong môi trường Windows mới. Nhãn và trạng thái experimental giữ nguyên.
+
 ## Main hiện chứa gì?
 
 Nhánh main hợp nhất mã đã push của Huy, handoff model v6 của Hoàng và hồ sơ đánh giá v6 của Long. Khung ban đầu và lịch sử các nhánh được giữ lại; không reset hoặc force-push. Danh sách mốc, cách xử lý lịch sử không chung và giới hạn kiểm: [biên bản tích hợp](docs/handoff/Main_Integration_2026-12-15.md).
 
-**Mã demo đang được theo dõi tại `v6_demo/` là v6, 139 bản ghi. Nó không phải demo v9 2.374 bản ghi tại cổng 8529.** Mã candidate v9 và các thư mục staging phụ thuộc chưa được push trong các nhánh được kiểm. Không gọi việc merge này là đã phát hành v9 hoặc đã hoàn tất dự án.
+**Mã demo đang được theo dõi tại `v6_demo/` là v6, 139 bản ghi. Nó không phải demo v9 2.374 bản ghi tại cổng 8529.** Bản v9 nằm riêng trong `demo_v9/`, giữ nguyên layout tương đối của source 8529 và dùng artifact ngoài Git. Không coi việc tích hợp source là đã hoàn tất dự án hoặc xác minh pháp lý.
 
 ## Chạy demo v6 đã có trong Git
 
@@ -25,7 +31,7 @@ Baseline `baseline-8529-20261215-195848+0700.zip` có 2.374 bản ghi. SHA-256: 
 
 Nhận gói và sidecar từ Huy, giải nén ngoài cây mã đang sửa, đọc SETUP.md rồi chạy `RUN.cmd --port 8530`. Theo báo cáo bàn giao, bản copy đã kiểm bốn mode trên cùng máy và dùng chung venv/cache; cài sạch offline và trình duyệt thật còn mở. Đây là thông tin báo cáo, không phải lượt kiểm v9 trong đợt merge. [Metadata bàn giao](docs/handoff/Baseline_8529_External.json).
 
-Không đưa cả thư mục `handoff/`, venv, cache, model weights hoặc bản giải nén kiểm thử vào commit. Việc đưa source v9 vào vị trí được Git theo dõi là bước kế tiếp, phải kèm dependency thực và kiểm bản clone.
+Không đưa cả thư mục `handoff/`, venv, cache, model weights hoặc bản giải nén kiểm thử vào commit. Source v9 hiện được theo dõi trong `demo_v9/`; cách chuẩn bị và giới hạn kiểm được ghi trong hướng dẫn riêng.
 
 ## Dữ liệu và đánh giá
 
@@ -37,7 +43,7 @@ Các nhãn, corpus và số đo phải gắn đúng phiên bản. Dữ liệu ex
 
 ## Kiểm mã
 
-Workflow `Source checks` kiểm cú pháp Python và bốn module unit test của demo v6, không tải model hoặc chạy benchmark. Đây không phải toàn bộ test pipeline hoặc kiểm bốn model live. Lệnh local tương ứng:
+Workflow `Source checks` kiểm cú pháp Python, bốn module unit test của demo v6 và các kiểm tra chuẩn bị source v9, không tải model hoặc chạy benchmark. Đây không phải toàn bộ test pipeline hoặc kiểm bốn model live. Lệnh local tương ứng:
 
 ```powershell
 python -B -m unittest v6_demo.test_condition_rank v6_demo.test_integration v6_demo.test_public_rank v6_demo.test_speed_rank -q

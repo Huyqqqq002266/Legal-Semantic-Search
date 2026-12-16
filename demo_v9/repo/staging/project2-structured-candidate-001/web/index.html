@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal Semantic Search | Project 2</title>
+  <link rel="stylesheet" href="/assets/styles.css?v=v9-accuracy-1">
+  <script src="/assets/app.js?v=v9-accuracy-1" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">VL</span><div><strong>Legal Semantic Search</strong><small>Nhóm Project 2</small></div></div>
+      <span class="badge">Bản thử nghiệm</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Tra cứu pháp luật giao thông</h1>
+      <p id="snapshot">Đang xác nhận mốc dữ liệu…</p>
+    </div>
+    <nav class="tabs" aria-label="Chế độ xem" role="tablist">
+      <button id="tab-search" role="tab" aria-controls="panel-search" aria-selected="true">Tra cứu</button>
+      <button id="tab-compare" role="tab" aria-controls="panel-compare" aria-selected="false" tabindex="-1">So sánh &amp; đánh giá</button>
+    </nav>
+    <div class="workspace">
+      <aside aria-label="Phạm vi nguồn">
+        <details class="card scope" id="scope-panel" open>
+          <summary>Xem phạm vi tra cứu</summary>
+          <p id="source-totals" class="muted">Đang kiểm tra danh mục…</p>
+          <p id="dataset-versions" class="muted"></p>
+          <div id="source-filter" hidden>
+            <label for="law-filter">Lọc theo văn bản</label>
+            <select id="law-filter"><option value="">Tất cả văn bản có chỉ mục</option></select>
+          </div>
+          <ul id="source-list" class="source-list"></ul>
+        </details>
+      </aside>
+      <section id="panel-search" aria-labelledby="tab-search" role="tabpanel">
+        <form id="search-form" class="card search-card">
+          <label for="query" class="field-title">Câu hỏi của bạn</label>
+          <div class="query-row">
+            <textarea id="query" rows="2" maxlength="1000" required placeholder="Ví dụ: Ô tô vượt đèn đỏ bị xử lý thế nào?"></textarea>
+            <button type="submit" id="search-button" class="primary">Tra cứu quy định</button>
+          </div>
+          <div class="examples" aria-label="Câu hỏi mẫu">
+            <button type="button" class="chip" data-query="Lái xe ô tô vượt đèn đỏ bị xử lý ra sao?">Ô tô vượt đèn đỏ</button>
+            <button type="button" class="chip" data-query="Bao nhiêu tuổi mới được điều khiển xe mô tô?">Tuổi lái mô tô</button>
+            <button type="button" class="chip" data-query="Ở tốc độ đúng 60 km/h cần cách xe trước ít nhất bao nhiêu mét?">Khoảng cách 60 km/h</button>
+          </div>
+          <fieldset class="modes">
+            <legend>Chế độ tra cứu</legend>
+            <div class="mode-grid">
+              <label class="mode"><span><input type="radio" name="mode" value="bm25" disabled> BM25 v9 · Từ khóa</span><small id="bm25-status">Đang kiểm tra</small></label>
+              <label class="mode"><span><input type="radio" name="mode" value="dense" disabled> Dense v9</span><small id="dense-status">Đang kiểm tra</small></label>
+              <label class="mode"><span><input type="radio" name="mode" value="hybrid" checked disabled> Hybrid RRF v9</span><small id="hybrid-status">Đang kiểm tra</small></label>
+              <label class="mode"><span><input type="radio" name="mode" value="hybrid_rerank" disabled> Hybrid + Reranker v9</span><small id="hybrid_rerank-status">Đang kiểm tra</small></label>
+            </div>
+          </fieldset>
+          <div class="controls">
+            <label for="top-k">Số kết quả <select id="top-k" name="top_k"></select></label>
+          </div>
+          <label class="condition-option"><input type="checkbox" id="evidence-rerank" autocomplete="off" disabled> Xếp lại theo căn cứ đã đối chiếu (thử nghiệm)</label>
+          <p id="search-notice" class="form-notice" role="status" hidden></p>
+        </form>
+        <div id="results" aria-label="Kết quả tra cứu" aria-busy="false"></div>
+      </section>
+      <section id="panel-compare" aria-labelledby="tab-compare" role="tabpanel" hidden>
+        <form id="compare-form" class="card search-card">
+          <label for="compare-query" class="field-title">Cùng một câu hỏi, cùng phạm vi</label>
+          <div class="query-row">
+            <textarea id="compare-query" rows="2" maxlength="1000" required placeholder="Nhập câu hỏi muốn so sánh"></textarea>
+            <button type="submit" class="primary">Chạy so sánh</button>
+          </div>
+          <div class="controls">
+            <label for="compare-k">Top-K <select id="compare-k"></select></label>
+          </div>
+          <label class="condition-option"><input type="checkbox" id="compare-evidence-rerank" autocomplete="off" disabled> So thêm cấu hình đối chiếu căn cứ (thử nghiệm)</label>
+          <p class="muted config-line">Các lượt đều dùng corpus v9, cùng câu hỏi, bộ lọc và Top-K.</p>
+        </form>
+        <div id="comparison" aria-label="Kết quả so sánh"></div>
+        <section class="card benchmark" aria-labelledby="bench-title">
+          <h2 id="bench-title">Số đo đánh giá đã lưu</h2>
+          <div id="metrics"><p class="muted">Dev54 dùng để chẩn đoán. Chưa có đánh giá độc lập cho v9. Độ trễ của lượt này hiển thị riêng theo chế độ.</p></div>
+        </section>
+      </section>
+    </div>
+    <footer><span>Legal Semantic Search · Project 2</span><span>Nguồn và tình trạng áp dụng đang chờ rà soát pháp lý.</span></footer>
+  </main>
+</body>
+</html>

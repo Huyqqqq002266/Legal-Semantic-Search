@@ -17,3 +17,7 @@ src/ingestion/source_regions.py text eol=lf
 # Preserve bytes recorded by the v6 candidate run manifest.
 docs/reviews/BM25_Long_Dev_Review_2026-11-19/v6-candidate-run-001/** text eol=lf
 docs/reviews/BM25_Long_Dev_Review_2026-11-19/v6-candidate-run-001/review_queue.xlsx binary
+
+# Frozen v9 payload: preserve original bytes for source hash validation
+/demo_v9/repo/** -text whitespace=cr-at-eol
+/demo_v9/portable/** -text whitespace=cr-at-eol

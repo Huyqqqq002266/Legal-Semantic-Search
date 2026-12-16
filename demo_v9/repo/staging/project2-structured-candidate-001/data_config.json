@@ -1,0 +1,158 @@
+{
+  "targets": 2374,
+  "dataset_version": "vtls-project2-structured.v9-candidate.1",
+  "index_version": "vtls-bm25s-project2-structured.v1",
+  "catalog": {
+    "demo_build": "project2-structured-candidate.1",
+    "dataset_version": "vtls-project2-structured.v9-candidate.1",
+    "index_version": "vtls-bm25s-project2-structured.v1",
+    "targets": 2374,
+    "mapped_unique_ids": 2374,
+    "snapshot": "2025-01-01",
+    "sources": [
+      {
+        "source_id": "SRC-001",
+        "law_id": "36/2024/QH15",
+        "title": "Luật Trật tự, an toàn giao thông đường bộ",
+        "indexed": 645
+      },
+      {
+        "source_id": "SRC-002",
+        "law_id": "168/2024/NĐ-CP",
+        "title": "Quy định xử phạt vi phạm hành chính về trật tự, an toàn giao thông trong lĩnh vực giao thông đường bộ; trừ điểm, phục hồi điểm giấy phép lái xe",
+        "indexed": 515
+      },
+      {
+        "source_id": "SRC-003",
+        "law_id": "35/2024/QH15",
+        "title": "Luật Đường bộ",
+        "indexed": 535
+      },
+      {
+        "source_id": "SRC-004",
+        "law_id": "165/2024/NĐ-CP",
+        "title": "Quy định chi tiết, hướng dẫn thi hành một số điều của Luật Đường bộ và Điều 77 Luật Trật tự, an toàn giao thông đường bộ",
+        "indexed": 226
+      },
+      {
+        "source_id": "SRC-005",
+        "law_id": "38/2024/TT-BGTVT",
+        "title": "Quy định về tốc độ và khoảng cách an toàn của xe cơ giới, xe máy chuyên dùng tham gia giao thông trên đường bộ",
+        "indexed": 31
+      },
+      {
+        "source_id": "SRC-006",
+        "law_id": "51/2024/TT-BGTVT",
+        "title": "51/2024/TT-BGTVT",
+        "indexed": 227
+      },
+      {
+        "source_id": "SRC-007",
+        "law_id": "35/2024/TT-BGTVT",
+        "title": "Quy định về đào tạo, sát hạch, cấp giấy phép lái xe; cấp, sử dụng giấy phép lái xe quốc tế; đào tạo, kiểm tra, cấp chứng chỉ bồi dưỡng kiến thức pháp luật về giao thông đường bộ",
+        "indexed": 195
+      }
+    ],
+    "filter_law_ids": [
+      "165/2024/NĐ-CP",
+      "168/2024/NĐ-CP",
+      "35/2024/QH15",
+      "35/2024/TT-BGTVT",
+      "36/2024/QH15",
+      "38/2024/TT-BGTVT",
+      "51/2024/TT-BGTVT"
+    ],
+    "pinned_sha256": {
+      "v9-full-coverage-001/dataset/candidate_manifest.json": "642e3a63db5febd6d79ef52c64f4a8d058f94f8e936d17395b03331626dba0fa",
+      "v9-full-coverage-001/bm25/index_manifest.json": "158432a549ed27e88c104b5923db76f4b29a10b36b0e9a8535fbbaa3f121d7df",
+      "v9-full-coverage-001/dense/dense_manifest.json": "6db69c32f3d6703576469bb34aa74a74b0bc340972cb28ad4647e117b2077e63",
+      "v9-full-coverage-001/vtls-v9-candidate.1.zip": "b28ef500f0db6011f5f00f20ee5d5d32e4592aee09b6e05d777a3a82b2c7252f",
+      "v9-full-coverage-001/vtls-v9-retrieval.1.zip": "62aedbb25d9c8a36b722bc23ce728fe7e0b89b61c97622c190ac5721324a18f6",
+      "v9-full-coverage-001/benchmark.py": "f3757ad241e23c0e7db2b6c5208191d9d6cc1b1257f677e26eada735121c11e9",
+      "project2-v8-integration-001/v8_models.py": "a3f7d64e59b16ef683bacbdf7f2b80f6618be40258a79793f88c11471f15a44f"
+    },
+    "bm25_load_ms": null,
+    "modes": {
+      "bm25": {
+        "phase": "loading"
+      },
+      "dense": {
+        "phase": "loading"
+      },
+      "hybrid": {
+        "phase": "loading"
+      },
+      "hybrid_rerank": {
+        "phase": "loading"
+      }
+    },
+    "experimental": true,
+    "release_eligible": false,
+    "default_reserve_dense": false,
+    "evidence_rerank_profile": "evidence-pool12.v2",
+    "default_evidence_rerank": false,
+    "answer_profile": "grounded",
+    "dense_binding_expected": {
+      "dense_version": "vtls-dense-project2-structured.v1",
+      "generated_from_pinned_model_directly": true,
+      "corpus_encode_elapsed_ms": 2411618.952,
+      "dataset_version": "vtls-project2-structured.v9-candidate.1",
+      "index_version": "vtls-bm25s-project2-structured.v1",
+      "dataset_manifest_sha256": "e649af71ba8e38b6b53a2d6382d640b8895e66cca3d5826086e63eafd2af59b1",
+      "index_manifest_sha256": "e301224fd477cf31233dc93b4b3d174e05898cc487c8b645d8fd4b0ab72ecabe",
+      "search_inputs_sha256": "a9d2ba19a41eef4563c57f8d2fd242a4e01b51e8ce25c62c5224aa1ed1116af6",
+      "membership_sha256": "f98d74d64ff69eea3e4cd6d6aeadcfc376c85ed8eb8d94804a44abed8124e74e",
+      "queries_manifest_sha256": "f8cc9257c410c8eb578d43a0bd1912e3aa5c572829be5e33d7ee0a2045e546f0",
+      "queries_files_sha256": "15e76c4de50515c956f19d4601fed94d293c5ef43e88136710297af6474cbc34",
+      "queries_canonical_sha256": "1f13ad5bf06c1d520d2c2432233a624e0aff3ac83324a306512e0f4f841de52f",
+      "model_id": "BAAI/bge-m3",
+      "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "tokenizer_id": "BAAI/bge-m3",
+      "tokenizer_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "pooling": "cls",
+      "max_length": 512,
+      "normalized": true,
+      "dtype": "float32",
+      "num_docs": 2374,
+      "embedding_dim": 1024,
+      "embeddings_npy_sha256": "9dfe089e03b3a3b280b991af31b7d47e227502f53dc92ba5ced441a9917fd1a7",
+      "records_jsonl_sha256": "e7ca13ddec8e3f7a3d6f7454eddbef2169348a4fa217c1afda4f1cbc403f704b",
+      "row_order_sha256": "f8710bc1c8cc0670d11c477c5c9ad37e2fbd068ed91c3307d521d7b07e2a6e58",
+      "tokenizer_audit_summary": {
+        "total_records": 2374,
+        "min_tokens": 40,
+        "median_tokens": 120,
+        "p95_tokens": 227,
+        "max_tokens": 373,
+        "exceeding_512": 0,
+        "exceeding_1024": 0,
+        "exceeding_2048": 0
+      },
+      "files": [
+        {
+          "path": "embeddings.npy",
+          "size_bytes": 9724032,
+          "sha256": "9dfe089e03b3a3b280b991af31b7d47e227502f53dc92ba5ced441a9917fd1a7"
+        },
+        {
+          "path": "records.jsonl",
+          "size_bytes": 1496677,
+          "sha256": "e7ca13ddec8e3f7a3d6f7454eddbef2169348a4fa217c1afda4f1cbc403f704b"
+        },
+        {
+          "path": "tokenizer_audit.jsonl",
+          "size_bytes": 801235,
+          "sha256": "5486231f80b9405de2b064e9514679a392d1f03a68b6a413973b28f8cec3de27"
+        }
+      ],
+      "dense_content_sha256": "7af9815ddd10d4dffecba38e5cb81448956879820ad1a31ae7af12eda7d1b5e4"
+    }
+  },
+  "pinned_sha256": {
+    "staging/project2-structured-candidate-001/bundle/dataset/candidate_manifest.json": "e649af71ba8e38b6b53a2d6382d640b8895e66cca3d5826086e63eafd2af59b1",
+    "staging/project2-structured-candidate-001/bundle/bm25/index_manifest.json": "e301224fd477cf31233dc93b4b3d174e05898cc487c8b645d8fd4b0ab72ecabe",
+    "staging/project2-structured-candidate-001/bundle/dense/dense_manifest.json": "9be3b1d42b24ccbf67e0d51ea9ac3c379b59a0735137afe9eeb74f7b309115cc",
+    "staging/project2-structured-candidate-001/bundle/rebuild.py": "7793ad6c323846eafc678823ab5bf309309f0e1f0738956be211b9ea53feba9b",
+    "staging/project2-v8-integration-001/v8_models.py": "a3f7d64e59b16ef683bacbdf7f2b80f6618be40258a79793f88c11471f15a44f"
+  }
+}

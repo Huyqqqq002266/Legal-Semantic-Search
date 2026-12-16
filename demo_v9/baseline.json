@@ -1,0 +1,130 @@
+{
+  "dataset": {
+    "dataset_version": "vtls-project2-structured.v9-candidate.1",
+    "snapshot_date": "2025-01-01",
+    "experimental": true,
+    "release_eligible": false,
+    "applicability": "pending_review",
+    "origin": "agent_review",
+    "base_manifest_sha256": "2b34d7e658db4518204b9acc03fc8fb01b31b96c27d40ab7ecb0a0dc8abfbdd1",
+    "base_targets": 2356,
+    "targets": 2374,
+    "source_counts": {
+      "36/2024/QH15": 645,
+      "35/2024/QH15": 535,
+      "38/2024/TT-BGTVT": 31,
+      "51/2024/TT-BGTVT": 227,
+      "35/2024/TT-BGTVT": 195,
+      "168/2024/NĐ-CP": 515,
+      "165/2024/NĐ-CP": 226
+    },
+    "added_ids": [
+      "c_430d0449344510d582030b3ca892532ce821bf696f1265cbeb1ac0e9ad2bcbf1",
+      "c_971cdb1606066483917511cb6ae0cf14b6a820263ba4dfa334d70aed9bc3fa37",
+      "c_fafa4f7ef757bc62ee75403ad7449b055854f4e48acac74e21baa67af633b536",
+      "tr_01856f5a8d57c8d431c8a0f63713bd177b3421570dbffb17b8560a18ba3150a9",
+      "tr_195b3fcc4dfcde1ac7566d4660a8ef8bd257779ffb6d7b505f0c96620b1fc7d9",
+      "tr_1c1ba7ae742cc4a143ab600585fee0f2a23ef545ef8ebab8244ea35845045561",
+      "tr_1d92fcdfbef30e85bd55699eaa07f4df252e42d57eea6c5e6c5981c5ee52b7e0",
+      "tr_261e689ad572a4b0dab82b91286d23f0af0e2e80ce611baebc5218a4e760c71f",
+      "tr_262c5edf48c2defe4f0e1afae4e75c81f66b4eb39de41810e5c1a0199fa8ca88",
+      "tr_30e0403f5508be65630cda10040ee0c3c53c07b8e840530acd25b12d2f3bf168",
+      "tr_58ae2beda550c8da4f802064f7036d8d23897a755d9b1db27fad2288ca9f2bc3",
+      "tr_6ad1201c74c25aec599c9ced8aaa5bfe05e9994f1845f306a885bd65a28ae64d",
+      "tr_75311198f89ab4e870d351e583c086319f0f4b42ddcbd22203ddbb2b6b18cb26",
+      "tr_974337fc4b66d2a764240a3b82e795cbdca4f1dc9bcfe97461e0ea23aa830ec3",
+      "tr_a4dd1d185123f66687902d5f2fd2f9e437c27b08a9bf512a9c03e2551c618ab6",
+      "tr_a8f512e93e0f4034ec977a8b17da0fe22b94592c86d44039f539c93ac163c2ba",
+      "tr_e5ef0084bc6ad5bc42c1fbfe3c19e3ab3d901539734069e1d16e6d9b6aa2cc44",
+      "tr_fc8880fad79512b8e2eebfe8b7c1820555e34cd167ce92b92d05b9d4df063de6"
+    ],
+    "files": "See original sealed dataset manifest inside corpus ZIP"
+  },
+  "bm25": {
+    "version": "vtls-bm25s-project2-structured.v1",
+    "config": {
+      "index_version": "vtls-bm25s-lucene.v1",
+      "engine": "bm25s",
+      "engine_version": "0.3.13",
+      "method": "lucene",
+      "idf_method": "lucene",
+      "k1": 1.2,
+      "b": 0.75,
+      "dtype": "float32",
+      "backend": "numpy",
+      "csc_backend": "numpy",
+      "tokenizer_version": "vi-unicode-lexical.v1",
+      "normalization": "NFC",
+      "lowercase": true,
+      "whitespace": "unicode_to_single_space",
+      "stemming": false,
+      "stopword_removal": false,
+      "token_pattern": "\\d+(?:[.,]\\d+)+|[^\\W_]+(?:[/-][^\\W_]+)*|%",
+      "tie_break": "score_desc_chunk_id_asc",
+      "experimental": true,
+      "release_eligible": false
+    }
+  },
+  "models": {
+    "dense": "BAAI/bge-m3",
+    "dense_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "dense_version": "vtls-dense-project2-structured.v1"
+  },
+  "search": {
+    "ui_top_k": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "api_top_k": [
+      1,
+      20
+    ],
+    "default_top_k": 10,
+    "rrf_k": 60,
+    "reranker_depth": 10,
+    "answer_enrichment_default": true,
+    "experimental_rerank_default": false
+  },
+  "packages": [
+    {
+      "kind": "corpus",
+      "path": "artifacts/vtls-project2-structured-corpus-001.zip",
+      "bytes": 91135121,
+      "sha256": "d84f0d98e17fd6a511a3921b17c1608332ab18fccdc44792bedd95a3ee9c2bb4"
+    },
+    {
+      "kind": "retrieval",
+      "path": "artifacts/vtls-project2-structured-retrieval-001.zip",
+      "bytes": 12063080,
+      "sha256": "7730917845983afcf3dba4d17fdd3f0787b657acbf6a5f46e6dc8872e3228324"
+    }
+  ],
+  "bindings": {
+    "dataset_manifest_sha256": "e649af71ba8e38b6b53a2d6382d640b8895e66cca3d5826086e63eafd2af59b1",
+    "dense_manifest_sha256": "9be3b1d42b24ccbf67e0d51ea9ac3c379b59a0735137afe9eeb74f7b309115cc",
+    "index_manifest_sha256": "e301224fd477cf31233dc93b4b3d174e05898cc487c8b645d8fd4b0ab72ecabe"
+  },
+  "legal_verified": false,
+  "known_limitations": [
+    "DAT session recognition source incomplete",
+    "outside-scope may show related results",
+    "moto wrongway/sidewalk cards related",
+    "agent qrels not accepted for2374",
+    "no browser visual acceptance",
+    "clean installation/model download unverified",
+    "Dense cosine local, not Qdrant"
+  ],
+  "baseline_archive": {
+    "name": "baseline-8529-20261215-195848+0700.zip",
+    "sha256": "c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d"
+  },
+  "status": "EXPERIMENTAL_SOURCE_INTEGRATION"
+}

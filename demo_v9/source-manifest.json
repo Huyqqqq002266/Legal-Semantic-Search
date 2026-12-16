@@ -1,0 +1,158 @@
+{
+  "origin": {
+    "name": "baseline-8529-20261215-195848+0700.zip",
+    "sha256": "c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d"
+  },
+  "files": [
+    {
+      "path": "repo/staging/project2-frontend-001/demo/v6_demo/pins.json",
+      "bytes": 1112,
+      "sha256": "04469ec9bdb6f7744737fcdbfcdbf474346cf3338dbcc68aece7079b470555fa"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/Mo_Demo_Final.cmd",
+      "bytes": 385,
+      "sha256": "48533d1c16463b525d94cb301f0f911702d6fbde946e4ca50cadcca0266f8137"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/answer_checks.py",
+      "bytes": 3653,
+      "sha256": "a1b952c0df563c49d713ded7fc155103c768590641dba8c00a2d88ec3c63d4a8"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/answers.py",
+      "bytes": 4459,
+      "sha256": "130c0571f79880165cf6bac83985fb3df6dcd29de5215020451fe00cb48b6214"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/app.py",
+      "bytes": 5508,
+      "sha256": "ef4aa5f726ad99230005c8eb3337d79f7bf1bf1a6d3a40a1edd9dc09e0d97323"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/candidate.js",
+      "bytes": 26563,
+      "sha256": "5ea0f7a3875701571e24f753311082a544b978376668079f395aa321b2b161a5"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/candidate.py",
+      "bytes": 6456,
+      "sha256": "b6bb491e4be146977da60c33415b06561c24d9db18d1fa8c7c20d3f0e7923eb5"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/compose.py",
+      "bytes": 28248,
+      "sha256": "c947f3aac5598c88d5ac5afe15653c92db488ac90da889809b7a2629303d1fbe"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/data_config.json",
+      "bytes": 7242,
+      "sha256": "a26453f4e475b7fe9ca7f8c31e56e58f9ea4329d5e0b604aed66a627f98aa2bd"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/deadline_workers.py",
+      "bytes": 5798,
+      "sha256": "c24f5150c1ebe225d6bb886877a24a8ce1f4fbc2b20c919d1a56e0fa9e94bd0a"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/demo.py",
+      "bytes": 18093,
+      "sha256": "84ab72448c0d9888c76a1f5cd6a0b0a0ebd78ec7ceedc3b829e7f53e86075c7b"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/enrichment.py",
+      "bytes": 2836,
+      "sha256": "49d54895fc5f3952cc76687b7bf9acd832af62a2e9f18c0966fe817de7fc4e38"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/evidence.py",
+      "bytes": 3021,
+      "sha256": "2a1b67aa96a640ed3c3fe0b123b18ccf182e1f6c5a08b9c1c61129a38d5f9c05"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/facets.py",
+      "bytes": 6952,
+      "sha256": "127554c2cd25c95546d5bff912b35c0220ad2bbab025040aa03254d90df81200"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/interval_overview.py",
+      "bytes": 2824,
+      "sha256": "ced0535d095b0b6eb3ff0a51eb6e0ed150b2d6544af2cb11b7e6969fe8097955"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/question_parts.py",
+      "bytes": 2283,
+      "sha256": "41fbaff38ab5383efca64263969f857c7a0e987f81624e5c74b3f7088a98ebc2"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/ranking.py",
+      "bytes": 10817,
+      "sha256": "d642a372bc95f48666a55a38027e336ba49020580333b17db1f643353e0625e9"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/sanction-carriers.json",
+      "bytes": 1576,
+      "sha256": "e7e55656936dfd4f2cbcadafa48eecbf6871677ee43ef4f6d84b54d28c3b4b38"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/service.py",
+      "bytes": 2440,
+      "sha256": "56927c3642602ed0d833c055a74eaf5d6e9f21c07a71516285c0925a41021a00"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/source_read_sets.json",
+      "bytes": 27190,
+      "sha256": "af0e200be97adfe85f615a1501f953975fbcd2bdde1c17117e258460d23bc614"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/web/app.js",
+      "bytes": 24983,
+      "sha256": "a90db3ef305b4a97ab61f6ba5ebc25c7ca2188836874018404956f8a4cebe440"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/web/index.html",
+      "bytes": 5907,
+      "sha256": "950f90920209050dd25ec27e7dbcbad6588596f77968a7d6081c5ca8a1be5e39"
+    },
+    {
+      "path": "repo/staging/project2-structured-candidate-001/web/styles.css",
+      "bytes": 8834,
+      "sha256": "bd1a45d4d8aa6ac5a675fac743562535b0f07e9255590f4eda3565d56ac24ac3"
+    },
+    {
+      "path": "repo/staging/project2-v8-integration-001/v8_models.py",
+      "bytes": 9459,
+      "sha256": "a3f7d64e59b16ef683bacbdf7f2b80f6618be40258a79793f88c11471f15a44f"
+    },
+    {
+      "path": "repo/staging/v9-full-coverage-001/benchmark.py",
+      "bytes": 15235,
+      "sha256": "f3757ad241e23c0e7db2b6c5208191d9d6cc1b1257f677e26eada735121c11e9"
+    },
+    {
+      "path": "portable/environment-lock.json",
+      "bytes": 6012,
+      "sha256": "dd78e0d75c7fc9944f8268e0b6d55753998aa73b286e71f141b93d247b397829"
+    },
+    {
+      "path": "portable/requirements-runtime.lock.txt",
+      "bytes": 1125,
+      "sha256": "3a51ab726484fadc793039a9ed8a83ee59ce16c38351e4fd18a4f46e82d2b89b"
+    },
+    {
+      "path": "portable/run.py",
+      "bytes": 2834,
+      "sha256": "dc5ecd7825671310c277a9c6b4779e84b3118009a7935a120ea995b103eda521"
+    },
+    {
+      "path": "portable/setup_models.py",
+      "bytes": 796,
+      "sha256": "684c59730f0d25c18d1873923a2bc5f5bf3918c30cf906e77ff42c738e95a6c4"
+    },
+    {
+      "path": "portable/sitecustomize.py",
+      "bytes": 3294,
+      "sha256": "1014d9b15e2814dddea277b7d085da089273b80b3278216958a655e4afb17cfa"
+    }
+  ]
+}
