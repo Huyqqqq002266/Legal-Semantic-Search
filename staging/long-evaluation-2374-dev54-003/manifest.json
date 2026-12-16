@@ -1,0 +1,31 @@
+{
+  "actual_human_review_event_recorded": false,
+  "baseline_zip_sha256": "c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d",
+  "files": {
+    "ASSUMPTION-ADDENDUM.md": "a7d7b211f2f7bb50e09a150358c889097b8e82009798358033178fff437defa3",
+    "README.md": "0208148430272fbac79240cd152e991f755903ec09eb4048a7a7e06f6a975984",
+    "build_qrel_scenario.py": "478e7f8f14300d56fedfed0a6ebf3fa8cb4ccde015cfa434daff0c9890037fce",
+    "metrics-under-user-assumption.json": "926613aa39a3296e5d57d0643c82f663e325776979132ebc1c8ffb0b9f26cac4",
+    "pool-metrics-per-query.csv": "44192906eb4a27ad19e1688f2e570894966a5c23cbc8660a6d72822261d74e87",
+    "qrel-assumption.json": "d936e7ec8f6cb0590588e7d6a16b5be1bafc927aa3aad096adafc6b428344518",
+    "qrels-assumed-confirmed-dev54.csv": "8744ec7ed4a398651655bca7389fd06311b22807ec8483a932c30fd3b4c22ddc",
+    "qrels-dev54-assumed-pool.trec": "bbff1f4c609b80318ccd37025f3056605ed57b91f1e29b4b0375b4a844219689",
+    "raw/hybrid-dev54-live-runs.jsonl": "6cca94d3c2a2b1be77cd44d4fbaab50882fd8125303e307a0363db24321a2441",
+    "record-review-audit.csv": "9b8dd3d1a836b2acefc81c3502684e3cf18d4420efc554c4c8d6f35500a356c7",
+    "source-evidence-audit.csv": "c96752ce044554c546b7ad7213d0cff0b3712592217e0f23cec662bdb9f8a176",
+    "source/BASELINE.json": "294c032edb0c86ee6bb2e1551ff20b07666c15f5bb0a4653ffb40371183a86cd",
+    "source/IMPORTANT_DISPUTES.md": "a4fb9edb0fd796131935357c55eddd36efb9888df34504c24fa497a47bc75b8f",
+    "source/dev-queries.csv": "ba4ebf581c49bac11c9ef5880e78f6c81b07fef6606ace475b90b069a7653ce3",
+    "source/disputes.csv": "7e4342dca1e1d6762e5b58424498b80a8656d9505834892f3f83107d7f69c59b",
+    "source/document_mapping.jsonl": "dc8c5eedd455c47f0f3c1c0adc74bcdf74eaed920012dae2624251f44b3dcbd7",
+    "source/qrels-agent-reference.json": "10c7d012d05354a0c379ab4d11906be634a87400820761bcdaa407033768c5b5",
+    "source/qrels-projection-erratum.json": "0e1d5040d00f4f6262a8339ba18352246c4c3c4d9d2472d49ace0f4048131648",
+    "source/source-review-manifest.json": "e0bb5d5ede21c72b7c29b125915f320648b4da3a097cfec2efca6e257d3f0098"
+  },
+  "generated_at": "2026-12-15T22:39:31+07:00",
+  "generated_at_is_source_retrieved_at": false,
+  "parent_run_manifest_sha256": "c2d207523d296a6e3edf49b14286d9f04660f2f2a531719081d2f1ece6086e36",
+  "run_id": "long-evaluation-2374-dev54-002-user-assumed-pool-qrels",
+  "updated_at": "2026-12-15T22:41:14+07:00",
+  "user_assumption_applied_for_pool_diagnostic_only": true
+}

@@ -1,0 +1,21 @@
+{
+  "actual_human_confirmed_in_source_manifest": 0,
+  "assumption": "Treat all existing Dev54 qrel proposals as confirmed for the pool diagnostic.",
+  "assumption_source": "explicit user instruction in current turn",
+  "diagnostic_values": {
+    "mrr_at10": 0.7338383838383838,
+    "observed_ndcg_at10": 0.5976162227840885,
+    "recall_at10": 0.5962664279500404,
+    "recall_at5": 0.4531392185698406
+  },
+  "important_scope": "The assumption authorizes a scenario calculation, not a statement that a human actually reviewed these labels or that the labels are legally verified.",
+  "negative_qrels_created": 0,
+  "not_a_human_event": true,
+  "original_qrel_origin_and_review_status_preserved": true,
+  "qrel_rows": 233,
+  "queries_excluded_because_no_qrel": 10,
+  "queries_in_dev54": 54,
+  "queries_with_assumed_qrels": 44,
+  "scenario_id": "long-evaluation-2374-dev54-002-user-assumed-pool-qrels",
+  "unjudged_retrieval_results_relabelled_as_zero": false
+}

@@ -13,3 +13,8 @@ src/ingestion/full_source.py text eol=lf
 src/ingestion/ocr_pages.py text eol=lf
 src/ingestion/qcvn_graph.py text eol=lf
 src/ingestion/source_regions.py text eol=lf
+
+# Preserve the checksummed Long evaluation evidence byte-for-byte.
+/staging/long-evaluation-2374-dev54-001/** -text
+/staging/long-evaluation-2374-dev54-003/** -text
+/staging/long-evaluation-team-handoff-001/** text eol=lf
