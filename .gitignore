@@ -222,3 +222,10 @@ qdrant_db/
 /.venv*/
 /staging/
 /handoff/
+
+# v9 frozen source is tracked; external data and runtime remain local
+/artifacts/v9/
+/.runtime/
+/demo_v9/repo/staging/project2-structured-candidate-001/bundle/
+/demo_v9/repo/staging/project2-structured-candidate-001/.prepare-v9-*/
+/.model-cache-v9/

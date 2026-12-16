@@ -1,0 +1,356 @@
+{
+  "policy": "source-derived-reading-sets.v1",
+  "graph_sha256": "7e81aaed5b35802484c3fe1ee78f85192112ce1908d81f1bac5fd873cddd8585",
+  "spans_sha256": "613c1c00bc11e260027791c57273ef047103b4acc0f67b85396425055d4bca24",
+  "deduction_lists": {
+    "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 16",
+      "lead": "16. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển xe thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 16 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm h, điểm i khoản 3; điểm a, điểm b, điểm c, điểm d, điểm đ, điểm g khoản 4; điểm a, điểm b, điểm c, điểm d, điểm đ, điểm e, điểm g, điểm i, điểm k, điểm n, điểm o khoản 5 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "ca3ae23c3c47e4b61b3b70d9641efdf4a79bfe2016cbdb4283b938b3a9922435"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 16 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại điểm h khoản 5; khoản 6; điểm b khoản 7; điểm b, điểm c, điểm d khoản 9 Điều này bị trừ điểm giấy phép lái xe 04 điểm;",
+          "sha256": "773f5303b41d4680ecf14a82f3fae95714cbf079cc936a87f693dd222cc61d5c"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 16 > Điểm c",
+          "text": "c) Thực hiện hành vi quy định tại điểm p khoản 5; điểm a, điểm c khoản 7; khoản 8 Điều này bị trừ điểm giấy phép lái xe 06 điểm;",
+          "sha256": "e6184eb1f49feaab941b44b459bf6e9a615ca42ba4f80eddf7bfd62972fc1f99"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 16 > Điểm d",
+          "text": "d) Thực hiện hành vi quy định tại điểm a khoản 9, khoản 10, điểm đ khoản 11 Điều này bị trừ điểm giấy phép lái xe 10 điểm.",
+          "sha256": "44ccbacc328a85664181d6ec2e26f8ea1452502ece444dab7c45efa77ddfc0e2"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 13",
+      "lead": "13. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển xe thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 13 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm b khoản 3; khoản 5; điểm b, điểm c, điểm d khoản 6; điểm a khoản 7 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "3795da78e61854fac78cbc0d913a417de46a444feddb08b5d99fbf9e1771fa4c"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 13 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại điểm đ khoản 4; điểm a khoản 6; điểm c, điểm d, điểm đ khoản 7; điểm a khoản 8 Điều này bị trừ điểm giấy phép lái xe 04 điểm;",
+          "sha256": "c70536874ff3cd7cc4356656530c48dfd813ac6775ca10e33d049d71fcb81304"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 13 > Điểm c",
+          "text": "c) Thực hiện hành vi quy định tại điểm b khoản 7, điểm c khoản 9 Điều này bị trừ điểm giấy phép lái xe 06 điểm;",
+          "sha256": "4e312fd6fe08842a6053e64d2b224acd8bf2b293c9608cddb74cd4713f7b15b9"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 13 > Điểm d",
+          "text": "d) Thực hiện hành vi quy định tại điểm b khoản 8, khoản 10 Điều này bị trừ điểm giấy phép lái xe 10 điểm.",
+          "sha256": "68d6fa10eec5905ee00d2e5d23e31f6719cd392a25034bdf5f8a4d050f46df13"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 13": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 13 > Khoản 13",
+      "lead": "13. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển xe thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 13 > Khoản 13 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm a, điểm b khoản 3; khoản 4; khoản 5; khoản 6; điểm a khoản 7 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "9a67d57899aae9c21aefeb34d5e9ab9e62b302b92c490d40fab100bad50c5995"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 13 > Khoản 13 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại điểm b khoản 7, điểm b khoản 8 Điều này bị trừ điểm giấy phép lái xe 06 điểm;",
+          "sha256": "530efd6b0dab97e39c8a9f84128702f92d4323eb7bc70146e193a204dcc239f1"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 13 > Khoản 13 > Điểm c",
+          "text": "c) Thực hiện hành vi quy định tại điểm a khoản 8 Điều này bị trừ điểm giấy phép lái xe 10 điểm.",
+          "sha256": "71ebdf15745ef84b1483f7700048488bf061f74821acce52044d491eb9def93e"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 14": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 14 > Khoản 8",
+      "lead": "8. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển xe thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 14 > Khoản 8 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm a, điểm b, điểm c khoản 2 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "09ced333424db181528ab2f5d969747629a5399b57acebbdb23e1722699e9ed3"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 2 > Điều 14 > Khoản 8 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại khoản 3 Điều này bị trừ điểm giấy phép lái xe 06 điểm.",
+          "sha256": "33c0dd1ffb0c1ddf97821d50a56e077cde7d9748511d3b68d86948824cba3245"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 20": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 20 > Khoản 10",
+      "lead": "10. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 20 > Khoản 10 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm c, điểm d, điểm e khoản 3; điểm a, điểm b, điểm c, điểm d, điểm đ, điểm e, điểm g, điểm h, điểm i, điểm k, điểm m khoản 5; khoản 6; khoản 7 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "f6d888c708cedcd584e4bed2d50719586bb572844e40d4ffba40b4cc99ab39c0"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 20 > Khoản 10 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại khoản 2, khoản 4 (trường hợp vượt trên 50% đến 100% số người quy định được phép chở của phương tiện) Điều này bị trừ điểm giấy phép lái xe 04 điểm;",
+          "sha256": "2c34abbd4d77110d34de66aa9c06be5d8b310f91d5a14493955baff66a860806"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 20 > Khoản 10 > Điểm c",
+          "text": "c) Thực hiện hành vi vi phạm quy định tại khoản 8 Điều này bị trừ điểm giấy phép lái xe 06 điểm;",
+          "sha256": "226d841cc90b67617e0670343a3ba95e4b5d04a3189d3d085933fc9040c36d8a"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 20 > Khoản 10 > Điểm d",
+          "text": "d) Thực hiện hành vi quy định tại khoản 2, khoản 4 (trường hợp vượt trên 100% số người quy định được phép chở của phương tiện) Điều này bị trừ điểm giấy phép lái xe 10 điểm.",
+          "sha256": "c171786ef8a31597d6fbc5d64a2c1d2da738edad428c578ebcadda0a54d1bb0d"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 21": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 21 > Khoản 13",
+      "lead": "13. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 21 > Khoản 13 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm b, điểm c, điểm đ khoản 2; điểm a khoản 3; khoản 4; khoản 5; điểm c, điểm d, điểm đ khoản 6 Điều này bị trừ điểm giấy phép lái xe (khi điều khiển xe ô tô) 02 điểm;",
+          "sha256": "6b12a31b35e9879a8431a7b4b34955ee51982fc0293a82c8e720e43f2371b963"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 21 > Khoản 13 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại điểm a, điểm b khoản 6; điểm c, điểm d, điểm đ khoản 8; khoản 10 Điều này bị trừ điểm giấy phép lái xe 04 điểm;",
+          "sha256": "8f730869d31fb4a61771e8351f200f905cba47ff4951780689aee010a770479f"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 21 > Khoản 13 > Điểm c",
+          "text": "c) Thực hiện hành vi quy định tại khoản 9 Điều này bị trừ điểm giấy phép lái xe 06 điểm;",
+          "sha256": "6bb908d89c99123ee558c843b24dcb66290da7cc5a59a5aecbb856950124679a"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 21 > Khoản 13 > Điểm d",
+          "text": "d) Thực hiện hành vi quy định tại khoản 7 Điều này bị trừ điểm giấy phép lái xe 08 điểm;",
+          "sha256": "9815e238938314b96528db9aa2dc6820936c19c6809ff89c08b74f260f43b388"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 21 > Khoản 13 > Điểm đ",
+          "text": "đ) Thực hiện hành vi quy định tại điểm a, điểm b khoản 8; khoản 11 Điều này bị trừ điểm giấy phép lái xe 10 điểm.",
+          "sha256": "a70396dbb476fd9d2d5d84254a5f96d23300862fd874b9ec60de09db5d947ed8"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 22": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 22 > Khoản 6",
+      "lead": "6. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 22 > Khoản 6 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại khoản 1 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "98a3607776099e5fdbb3388cfc2bf0dcb14bad22f0c44ce525559b242688de0e"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 22 > Khoản 6 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại khoản 2, khoản 3 Điều này bị trừ điểm giấy phép lái xe 04 điểm.",
+          "sha256": "6e938a69b9fb69740c139692c8ac5fd48fcd72cbf59f4f714603efea61321819"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 23": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 23 > Khoản 7",
+      "lead": "7. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 23 > Khoản 7 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại khoản 3, khoản 4 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "fedf7e25f7a8451726e1be64130dcfa48d9d667f49295fc9d5f81438d26b9485"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 23 > Khoản 7 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại khoản 5 Điều này bị trừ điểm giấy phép lái xe 04 điểm.",
+          "sha256": "a9be7c8b45b095c6a4fac15933f3df31051d3f663c17b7c7dab87f3e430f85f2"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 26": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 26 > Khoản 14",
+      "lead": "14. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 26 > Khoản 14 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm đ khoản 2; điểm b, điểm c, điểm d khoản 6; điểm b, điểm c, điểm e, điểm i khoản 7 Điều này trong trường hợp cá nhân kinh doanh vận tải là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "b8c947264d97dbd163e34f5998056cfb758eb6772797d3a6268e79e68eefbfff"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 26 > Khoản 14 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại điểm c khoản 8 Điều này trong trường hợp cá nhân kinh doanh vận tải là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 06 điểm.",
+          "sha256": "c8c65108592221722da372967388bd5c8db147a2addca982fa450b9477ce6335"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 28": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 28 > Khoản 4",
+      "lead": "4. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 28 > Khoản 4 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại khoản 2 Điều này bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "0b8035dc8cdb071b43dc6cf6135e2caaab05281529d36469fded2102106cfc5e"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 4 > Điều 28 > Khoản 4 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại khoản 3 Điều này bị trừ điểm giấy phép lái xe 06 điểm.",
+          "sha256": "33c0dd1ffb0c1ddf97821d50a56e077cde7d9748511d3b68d86948824cba3245"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21",
+      "lead": "21. Ngoài việc bị áp dụng hình thức xử phạt, cá nhân, tổ chức thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại điểm đ, điểm g, điểm m khoản 7; điểm đ, điểm e khoản 8; điểm b, điểm c, điểm d, điểm đ khoản 9; điểm a, điểm b, điểm đ khoản 11; điểm a khoản 12; điểm c khoản 13; điểm đ, điểm h khoản 14 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "31d8e4c9ed5df5d1d2ac5f47ed684140fc2e88c1134974be4c38ca757ccbc741"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại điểm e, điểm g khoản 14 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 03 điểm;",
+          "sha256": "39a9f22f892848c2a6424a9e7fe3c3a647e21153c39e3a9c13d12f4f96f55937"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm c",
+          "text": "c) Thực hiện hành vi quy định tại điểm a, điểm b, điểm đ khoản 13; điểm a, điểm b, điểm c, điểm d khoản 14; điểm a khoản 16 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 04 điểm;",
+          "sha256": "f01218c0ae7f612315453e4427443478a10d1f93dc41d809b69e7384a383be00"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm d",
+          "text": "d) Thực hiện hành vi quy định tại khoản 5, khoản 6 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện chở vượt trên 50% đến 100% số người quy định được phép chở của phương tiện, còn bị trừ điểm giấy phép lái xe 04 điểm;",
+          "sha256": "44e4facc0c566aa7e3731c3b0090e3d1750c9f14128ca3080ad16d2081127f92"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm đ",
+          "text": "đ) Thực hiện hành vi quy định tại điểm h khoản 8, điểm b khoản 12 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 06 điểm;",
+          "sha256": "893e6aac0b55dc540bcc83f4bf5d2db899bdbe47f1abdf079bc6950ebdcf0105"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm e",
+          "text": "e) Thực hiện hành vi quy định tại khoản 15 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 08 điểm;",
+          "sha256": "7e5f7eb339487771a4d567ba8da646e30ad5257fd60fdec4f635f6c175f58a5c"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm g",
+          "text": "g) Thực hiện hành vi quy định tại điểm d khoản 13, điểm b khoản 16 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện còn bị trừ điểm giấy phép lái xe 10 điểm;",
+          "sha256": "377af4ba04f6e18467681cf5a82a5c0734adca451ebbfe2c7113c18ba82f6846"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 32 > Khoản 21 > Điểm h",
+          "text": "h) Thực hiện hành vi quy định tại khoản 5, khoản 6 Điều này trong trường hợp chủ phương tiện là người trực tiếp điều khiển phương tiện chở vượt trên 100% số người quy định được phép chở của phương tiện còn bị trừ điểm giấy phép lái xe 10 điểm.",
+          "sha256": "c3cbf88c09455e49968de9c307ddb66433c9dd77646b42a1937f76203b004039"
+        }
+      ]
+    },
+    "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 34": {
+      "parent_path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 34 > Khoản 7",
+      "lead": "7. Ngoài việc bị áp dụng hình thức xử phạt, người điều khiển phương tiện thực hiện hành vi vi phạm còn bị trừ điểm giấy phép lái xe như sau:",
+      "complete_native_fields": true,
+      "source_text_sha256": "26d399d5c0cad194b1b8901991b159d124b967de982cf33fd32a5fa5236074e5",
+      "fields": [
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 34 > Khoản 7 > Điểm a",
+          "text": "a) Thực hiện hành vi quy định tại khoản 1, khoản 3, điểm a khoản 4 Điều này còn bị trừ điểm giấy phép lái xe 02 điểm;",
+          "sha256": "0bb16d336329406b6506a462b12dc1523a700b0a908a2322446f96de4519131c"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 34 > Khoản 7 > Điểm b",
+          "text": "b) Thực hiện hành vi quy định tại điểm b, điểm c khoản 4 Điều này còn bị trừ điểm giấy phép lái xe 03 điểm;",
+          "sha256": "0f74e081029fd37158715a6b9d7e2544e7ad6813ff50df83cd68988b8ccb2b2b"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 34 > Khoản 7 > Điểm c",
+          "text": "c) Thực hiện hành vi quy định tại điểm a khoản 5 Điều này còn bị trừ điểm giấy phép lái xe 04 điểm;",
+          "sha256": "fabbf998a2d83edcbd45469e57a7071014c9b7f2207da037d548d9c61ffb1778"
+        },
+        {
+          "path": "168/2024/NĐ-CP > Chương II > Mục 5 > Điều 34 > Khoản 7 > Điểm d",
+          "text": "d) Thực hiện hành vi quy định tại điểm b khoản 5 Điều này còn bị trừ điểm giấy phép lái xe 10 điểm.",
+          "sha256": "013386633526db70b66a23cb951a04728ce277fc31b4fab7233668075d54a195"
+        }
+      ]
+    }
+  },
+  "speed_families": {
+    "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6": [
+      {
+        "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 3 > Điểm a",
+        "text": "a) Điều khiển xe chạy quá tốc độ quy định từ 05 km/h đến dưới 10 km/h;",
+        "sha256": "5dc72e83880370224b9ea5cd91443d3bc1fc7be593bb50dcd4e332ef790d7903"
+      },
+      {
+        "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 5 > Điểm đ",
+        "text": "đ) Điều khiển xe chạy quá tốc độ quy định từ 10 km/h đến 20 km/h;",
+        "sha256": "e9cc0d4e37c4d6cb394ff48f098bd960fde80dbc2594b203b32f189359c44b99"
+      },
+      {
+        "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 6 > Điểm a",
+        "text": "a) Điều khiển xe chạy quá tốc độ quy định trên 20 km/h đến 35 km/h;",
+        "sha256": "6955fd3f70b5cd4c624a78f6c622c8d74e24d86dd7848d35404a910a82301e4e"
+      },
+      {
+        "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 6 > Khoản 7 > Điểm a",
+        "text": "a) Điều khiển xe chạy quá tốc độ quy định trên 35 km/h;",
+        "sha256": "183d48e73edff23269c1e0503c1aa5bea29ad5f972f3e73271e3e46018b463bb"
+      }
+    ],
+    "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7": [
+      {
+        "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 2 > Điểm b",
+        "text": "b) Điều khiển xe chạy quá tốc độ quy định từ 05 km/h đến dưới 10 km/h;",
+        "sha256": "d512d90cec305745dcf3be655449620a3ce0c0cf54d5027a1421df36f75d6ce2"
+      },
+      {
+        "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 4 > Điểm a",
+        "text": "a) Điều khiển xe chạy quá tốc độ quy định từ 10 km/h đến 20 km/h;",
+        "sha256": "f3bcdd4c93ace2a3e17f2d213498b58724cb63fe80be21b633d38cd83b69a671"
+      },
+      {
+        "path": "168/2024/NĐ-CP > Chương II > Mục 1 > Điều 7 > Khoản 8 > Điểm a",
+        "text": "a) Điều khiển xe chạy quá tốc độ quy định trên 20 km/h;",
+        "sha256": "d2f7902c69e696c5601f8cbd7302d1636bafbb5bf4b2c15f70c0265d4b05427f"
+      }
+    ]
+  },
+  "origin": "agent_review",
+  "legal_verified": false
+}

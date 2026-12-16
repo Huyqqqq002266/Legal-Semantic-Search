@@ -28,3 +28,5 @@ jobs:
           PY
       - name: Run demo fixture and unit tests
         run: python -B -m unittest v6_demo.test_condition_rank v6_demo.test_integration v6_demo.test_public_rank v6_demo.test_speed_rank -q
+      - name: Verify v9 source and portable preparation guards
+        run: python -B -m unittest discover -s demo_v9/tests -v
