@@ -1,37 +1,46 @@
-# Vietnamese Legal Semantic Search ⚖️
+# Vietnamese Legal Semantic Search
 
-Hệ thống tìm kiếm ngữ nghĩa và kết hợp (Hybrid Search) dành cho văn bản pháp luật Việt Nam, giúp giải quyết các hạn chế của phương pháp tìm kiếm từ khóa truyền thống (Keyword Search).
+Tra cứu pháp luật giao thông tiếng Việt theo snapshot **01/01/2025**, với BM25, Dense BGE-M3, Hybrid RRF và Cross-Encoder Reranker.
 
----
+## Main hiện chứa gì?
 
-## 🚀 Tổng quan dự án (Project Overview)
-Phương pháp tìm kiếm từ khóa (*BM25/Keyword*) thường bỏ sót các văn bản pháp luật có cùng ý nghĩa nhưng khác biệt về từ ngữ. Dự án này xây dựng một pipeline thông minh kết hợp giữa **Dense Retrieval** (tìm kiếm vector ngữ nghĩa) và **BM25**, được tối ưu hóa bằng mô hình **Reranker** để nâng cao độ chính xác (*Recall@K, MRR, NDCG*) khi tra cứu văn bản pháp luật.
+Nhánh main hợp nhất mã đã push của Huy, handoff model v6 của Hoàng và hồ sơ đánh giá v6 của Long. Khung ban đầu và lịch sử các nhánh được giữ lại; không reset hoặc force-push. Danh sách mốc, cách xử lý lịch sử không chung và giới hạn kiểm: [biên bản tích hợp](docs/handoff/Main_Integration_2026-12-15.md).
 
----
+**Mã demo đang được theo dõi tại `v6_demo/` là v6, 139 bản ghi. Nó không phải demo v9 2.374 bản ghi tại cổng 8529.** Mã candidate v9 và các thư mục staging phụ thuộc chưa được push trong các nhánh được kiểm. Không gọi việc merge này là đã phát hành v9 hoặc đã hoàn tất dự án.
 
-## 📂 Cấu trúc thư mục (Project Directory Structure)
+## Chạy demo v6 đã có trong Git
 
-```text
-legal_search_project/
-│
-├── .env                  # Lưu biến môi trường (API keys, Qdrant URL, DB config...)
-├── .gitignore            # Các file/thư mục Git không muốn push lên (venv, __pycache__, data, .env)
-├── README.md             # Giới thiệu dự án, hướng dẫn setup và chạy
-├── requirements.txt      # Danh sách thư viện Python (FastAPI, qdrant-client, sentence-transformers, v.v.)
-├── Dockerfile            # Cấu hình đóng gói Docker cho backend
-├── docker-compose.yml    # Chạy service (FastAPI + Qdrant DB) nhanh chóng bằng Docker
-│
-├── data/                 # Chứa dữ liệu 
-│   ├── raw/              # Dữ liệu văn bản pháp luật gốc (PDF, JSON, CSV...)
-│   └── processed/        # Dữ liệu đã làm sạch, tách đoạn (chunking)
-│
-├── src/                  # Mã nguồn chính của dự án
-│   ├── config.py         # Quản lý cấu hình, đọc biến từ file .env
-│   ├── ingestion/        # Xử lý dữ liệu đầu vào (Parser, Chunker, Embedder)
-│   ├── database/         # Tương tác với Qdrant Vector Database
-│   ├── search/           # Core thuật toán tìm kiếm (BM25, Dense, Hybrid, Reranker)
-│   ├── api/              # Xây dựng Backend API (FastAPI routes)
-│   └── frontend/         # Giao diện người dùng (Streamlit app)
-│
-├── notebooks/            # Jupyter Notebooks phục vụ thử nghiệm và đánh giá (Recall, NDCG, Latency)
-└── tests/                # Unit test và Integration test cho hệ thống
+Đọc [v6_demo/README.md](v6_demo/README.md) để chuẩn bị Python, dependency và cache model đúng revision. Hai gói phải đúng checksum:
+
+| Gói | Vị trí |
+| --- | --- |
+| `vtls-bm25s-subset-v2-001.zip` và sidecar | Nhận từ Huy, đặt dưới `staging/` hoặc cấu hình `VTLS_BM25_ZIP` |
+| `vtls-retrieval-v6-hybrid-handoff-003.zip` và sidecar | Có trong `artifacts/` từ nhánh Hoàng |
+
+Sau khi chuẩn bị môi trường và dữ liệu, mở `Mo_Demo_V6.cmd` ở gốc repo. Model và venv không nằm trong Git; clone xong chưa đồng nghĩa mở được bốn mode ngay. Đường BM25 dự phòng là `Mo_Demo_V6_BM25.cmd`. Không dùng quyền admin hoặc đổi chính sách Windows làm yêu cầu mặc định.
+
+## Baseline v9 đang bàn giao riêng
+
+Baseline `baseline-8529-20261215-195848+0700.zip` có 2.374 bản ghi. SHA-256: `c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d`.
+
+Nhận gói và sidecar từ Huy, giải nén ngoài cây mã đang sửa, đọc SETUP.md rồi chạy `RUN.cmd --port 8530`. Theo báo cáo bàn giao, bản copy đã kiểm bốn mode trên cùng máy và dùng chung venv/cache; cài sạch offline và trình duyệt thật còn mở. Đây là thông tin báo cáo, không phải lượt kiểm v9 trong đợt merge. [Metadata bàn giao](docs/handoff/Baseline_8529_External.json).
+
+Không đưa cả thư mục `handoff/`, venv, cache, model weights hoặc bản giải nén kiểm thử vào commit. Việc đưa source v9 vào vị trí được Git theo dõi là bước kế tiếp, phải kèm dependency thực và kiểm bản clone.
+
+## Dữ liệu và đánh giá
+
+- Pipeline và contract: [ingestion](docs/ingestion.md), [trạng thái pipeline](docs/progress/STATUS.md), [README lịch sử](README.pipeline-history.md).
+- Handoff model v6: [phiên bản 3](docs/handoff/Retrieval_V6_Hybrid_Handoff_v3.md).
+- Đánh giá Long v6: [bộ rà BM25](docs/reviews/BM25_Long_Dev_Review_2026-11-19/README.md), [nhãn bổ sung handoff-003](docs/reviews/V6_Hybrid_Handoff_003_Supplemental_Evaluation/results.md).
+
+Các nhãn, corpus và số đo phải gắn đúng phiên bản. Dữ liệu experimental/pending không được coi là đã xác minh pháp lý. Metrics v6 không dùng làm số đo cho v9.
+
+## Kiểm mã
+
+Workflow `Source checks` kiểm cú pháp Python và bốn module unit test của demo v6, không tải model hoặc chạy benchmark. Đây không phải toàn bộ test pipeline hoặc kiểm bốn model live. Lệnh local tương ứng:
+
+```powershell
+python -B -m unittest v6_demo.test_condition_rank v6_demo.test_integration v6_demo.test_public_rank v6_demo.test_speed_rank -q
+```
+
+Bộ pipeline đầy đủ nằm trong `tests/`; cần môi trường theo requirements của từng giai đoạn và các artifact/tokenizer opt-in. Không coi thiếu dependency là kiểm đạt hoặc tự sửa dữ liệu để vượt kiểm.

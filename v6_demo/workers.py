@@ -1,0 +1,159 @@
+"""Persistent search workers with a hard, process-level deadline."""
+
+import logging
+from multiprocessing import get_context
+from threading import Lock
+from time import monotonic
+
+from .backend import DemoError, Service
+
+SEARCH_TIMEOUT_S = 30
+LOAD_TIMEOUT_S = 240
+LOG = logging.getLogger(__name__)
+LANE_MODES = {"bm25": ("bm25",), "model": ("dense", "hybrid", "hybrid_rerank")}
+
+
+class DeadlineExceeded(TimeoutError):
+    """Search exceeded its budget, or expired before it reached the worker."""
+
+
+class WorkerError(RuntimeError):
+    """An unexpected error happened inside a search worker."""
+
+
+def serve(pipe, factory):
+    service = factory()
+    with pipe:
+        while True:
+            try:
+                operation, args = pipe.recv()
+            except (EOFError, OSError):
+                return
+            try:
+                if operation == "load":
+                    service.ensure(*args)
+                    value = None
+                elif operation == "detail":
+                    service.ensure("bm25")
+                    value = service.detail(*args)
+                else:
+                    value = service.search(*args)
+                reply = ("ok", value)
+            except DemoError as exc:
+                reply = ("unavailable", str(exc))
+            except KeyError:
+                if operation != "detail":
+                    LOG.exception("Unexpected lookup failure in %s", operation)
+                reply = ("not_found" if operation == "detail" else "error", None)
+            except Exception:
+                LOG.exception("Unexpected worker failure in %s", operation)
+                reply = ("error", None)
+            try:
+                pipe.send((*reply, service.status()["modes"]))
+            except (EOFError, OSError):
+                return
+
+
+class Worker:
+    def __init__(self, lane, status, factory):
+        self.lane = lane
+        self.modes = LANE_MODES[lane]
+        self.initial = {mode: status[mode] for mode in self.modes}
+        self.states = self.initial
+        self.factory = factory
+        self.ctx = get_context("spawn")
+        self.lock = Lock()
+        self.process = None
+        self.pipe = None
+
+    def start(self):
+        parent, child = self.ctx.Pipe()
+        process = self.ctx.Process(target=serve, args=(child, self.factory),
+                                   name=f"vtls-{self.lane}", daemon=True)
+        try:
+            process.start()
+        except BaseException:
+            parent.close()
+            raise
+        finally:
+            child.close()
+        self.process, self.pipe = process, parent
+
+    def stop(self):
+        if self.process is None:
+            return
+        process = self.process
+        if process.is_alive():
+            process.terminate()
+        process.join(1)
+        if process.is_alive():
+            process.kill()
+            process.join(2)
+        if process.is_alive():
+            raise WorkerError("Could not stop the search worker.")
+        LOG.info("Stopped search worker lane=%s pid=%s exit=%s", self.lane, process.pid, process.exitcode)
+        self.pipe.close()
+        process.close()
+        self.process = self.pipe = None
+        self.states = self.initial
+
+    def call(self, operation, args, deadline):
+        remaining = deadline - monotonic()
+        if remaining <= 0 or not self.lock.acquire(timeout=remaining):
+            raise DeadlineExceeded()
+        try:
+            if monotonic() >= deadline:
+                raise DeadlineExceeded()
+            if self.process is None or not self.process.is_alive():
+                self.stop()
+                self.start()
+            mode = args[0] if operation != "detail" else "bm25"
+            state = self.states[mode]
+            if state["phase"] == "idle":
+                self.states = {**self.states, mode: {**state, "phase": "loading"}}
+            try:
+                self.pipe.send((operation, args))
+                if not self.pipe.poll(max(0, deadline - monotonic())):
+                    raise DeadlineExceeded()
+                code, value, modes = self.pipe.recv()
+                if monotonic() >= deadline:
+                    raise DeadlineExceeded()
+            except DeadlineExceeded:
+                self.stop()
+                raise
+            except (EOFError, OSError) as exc:
+                self.stop()
+                raise WorkerError("Search worker disconnected.") from exc
+            self.states = {mode: modes[mode] for mode in self.modes}
+            if code == "unavailable":
+                raise DemoError(value)
+            if code == "not_found":
+                raise KeyError(args[0])
+            if code != "ok":
+                raise WorkerError("Search worker reported an internal error.")
+            return value
+        finally:
+            self.lock.release()
+
+    def close(self):
+        with self.lock:
+            self.stop()
+
+
+class Workers:
+    def __init__(self, factory=Service):
+        self.initial = factory().status()
+        self.lanes = {name: Worker(name, self.initial["modes"], factory) for name in LANE_MODES}
+
+    def status(self):
+        return {**self.initial, "modes": {mode: state for lane in self.lanes.values()
+                                          for mode, state in lane.states.items()}}
+
+    def request(self, mode, operation, args, deadline):
+        if self.initial["modes"][mode]["phase"] == "disabled":
+            raise DemoError(self.initial["modes"][mode]["message"])
+        return self.lanes["bm25" if mode == "bm25" else "model"].call(operation, args, deadline)
+
+    def close(self):
+        for lane in self.lanes.values():
+            lane.close()

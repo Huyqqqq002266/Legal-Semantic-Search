@@ -1,0 +1,6 @@
+-c constraints-bm25.txt
+fastapi==0.143.2
+uvicorn==0.54.0
+bm25s==0.3.13
+numpy==2.4.6
+scipy==1.17.1

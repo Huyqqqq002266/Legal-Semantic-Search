@@ -1,0 +1,31 @@
+{
+  "artifact": "handoff003-evaluation-supplement.v1",
+  "input_hashes": {
+    "vtls-retrieval-v6-hybrid-handoff-003.zip": "679ee70838e228dd00dbe916e0ddb64a58c38c7173d5b0e5a83ed6150b053cb0",
+    "NHAN_CHO_CHAM_filled.jsonl": "d4ec4c698fb7610ace3c5481328525da20531ab12fd6ec6695491f353824715e",
+    "bm25_only.top10.jsonl": "213de797914344bb239a2d857238813546d2abc10da3a38eeac81341a1ed925a",
+    "dense_only.top10.jsonl": "27ae812446424752a24d90d8e9d3ab2522f0d3eb1aa183294df6e744256cb68c",
+    "hybrid_rrf.top10.jsonl": "196be65568b0f91a5f085b0b212fd243257fab52d2eb310933eba6caba168940",
+    "hybrid_rrf_rerank.top10.jsonl": "fa4b199963733aa3bb218bcdaac337767f688ba87fba95022b39a83013ec88f4",
+    "top10_diff_vs_handoff002.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "top10_diff_vs_handoff001.jsonl": "97625cb5680e140b8dfe14d2aba87eb6aea68e2c35e0c44ac8c9cf2ca8d3521e",
+    "top10_diff_bm25_vs_hybrid.jsonl": "74203fc944663bc8d3c54501b8ebdf639371d18d14189fceeaf972c6fa8c6793"
+  },
+  "output_hashes": {
+    "labels_16_final.jsonl": "d4ec4c698fb7610ace3c5481328525da20531ab12fd6ec6695491f353824715e",
+    "labels_16_with_handoff003_ranks.jsonl": "939da712328a7206bc50c6f5ff1037c1dcea153d4634b1df5bc2e0c249c309b3",
+    "metrics_5q_known_pool.json": "2873c16269970bbd4c412446b160a0a3c658616a01a3b1aa5786f416cc3f4704",
+    "results.md": "bf808935cbab342809cb22a2bd34447b84f4d55e28511102ff56446676f784cf",
+    "top10_diff_bm25_vs_hybrid_labeled16.jsonl": "797c338363256238799f7e39a26ed67ff5cb6793ca2b40722f480436f243cce8"
+  },
+  "diff_counts": {
+    "vs_handoff002": 0,
+    "vs_handoff001": 22,
+    "bm25_vs_hybrid_rows": 1198,
+    "bm25_vs_hybrid_unique_pairs": 727,
+    "labeled_supplement_unique_pairs": 16,
+    "labeled_diff_rows": 26,
+    "still_pending_diff_rows": 1172,
+    "still_pending_unique_pairs": 711
+  }
+}

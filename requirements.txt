@@ -1,0 +1,15 @@
+streamlit
+sentence-transformers
+rank_bm25
+qdrant-client
+python-dotenv
+fastapi
+uvicorn
+pydantic
+numpy
+torch
+transformers
+python-docx
+pdfplumber
+pypdfium2
+jsonschema
