@@ -1,0 +1,24 @@
+--- a/ranking.py
++++ b/ranking.py
+@@ -71,11 +71,11 @@
+ 
+ def expanded_pool(scoped):
+     """Retain every RRF Top-10 candidate; add up to two unseen Dense Top-8."""
+-    original = scoped[:10]
++    original = scoped[:12]
+     ids = {row["record_id"] for row in original}
+     dense = sorted(scoped, key=lambda row: row["dense_rank"])
+-    added = [row for row in dense[:8] if row["record_id"] not in ids][:2]
+-    return original + added, original, added, dense[:20]
++    added = [row for row in dense[:15] if row["record_id"] not in ids][:6]
++    return original + added, original, added, dense[:60]
+ 
+ 
+ def checked_parts(record_id, material, verify):
+@@ -210,5 +210,5 @@
+ 
+     return results, {"profile": PROFILE if revision == 2 else LEGACY_PROFILE,
+                      "facts": facts, "original_top10": trace(original),
+-                     "dense_top20": trace(dense), "rrf_top20": trace(scoped[:20]), "added": trace(added),
++                     "dense_top20": trace(dense), "rrf_top20": trace(scoped[:60]), "added": trace(added),
+                      "candidates": trace(candidates), "reranked": adjusted_hits}
