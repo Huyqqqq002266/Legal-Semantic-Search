@@ -1,0 +1,121 @@
+{
+  "schema": "vtls-demo-v10-source.v1",
+  "files": {
+    ".gitattributes": {
+      "size_bytes": 79,
+      "sha256": "78a32b7ed775ae5fbae1f5cf14ac5f74c275cc6ea5b6e134131b9feab84ab2bd"
+    },
+    "answer_checks.py": {
+      "size_bytes": 3416,
+      "sha256": "ebce3361a8a82775d996866b8202b63a2d30afd6f8b40eec01f86552b6c76f19"
+    },
+    "answers.py": {
+      "size_bytes": 4685,
+      "sha256": "baeefb27bdfc051560be45a19390c31a5863ad30b148b932838df4977b81a511"
+    },
+    "api_errors.py": {
+      "size_bytes": 2477,
+      "sha256": "ba33abeef7d9b84dbe8e101c2fc5d72ce13a2a7d78fd88d7be66a0258410f052"
+    },
+    "app.py": {
+      "size_bytes": 10378,
+      "sha256": "03570dd05c3a9a2cf5568941f3bab9f6fac41c26ef9953140e47abe8bf10994a"
+    },
+    "bundle_loader.py": {
+      "size_bytes": 14621,
+      "sha256": "4d2605edc475f77da877f0a4a02a813360e77c419e2847ead06f5a91b26930fb"
+    },
+    "candidate.js": {
+      "size_bytes": 34456,
+      "sha256": "d4513c78e9de1cfc2e62b0aa5c5adeca873f2329d948154ec8344c0503a3764f"
+    },
+    "candidate.py": {
+      "size_bytes": 7949,
+      "sha256": "4ed1f320375a51750437cf81f7ef24f6c58cb2ac41dd0626418a6e8cb1bb95ea"
+    },
+    "compose.py": {
+      "size_bytes": 31464,
+      "sha256": "90e077a1cdb204102f5536fb6814bdf9bff28d2442a33a5335eae62a4fc882e1"
+    },
+    "data_config.json": {
+      "size_bytes": 3756,
+      "sha256": "256a164aca2d8fc8170e5621fc3d3fce3ed9e9f8ccdaa3bde976ef57ef863cff"
+    },
+    "deadline_workers.py": {
+      "size_bytes": 6823,
+      "sha256": "450cb7ef54480ecd16b54f2e02895a2848a918a4cbaa778fd65dff76075f6a73"
+    },
+    "demo.py": {
+      "size_bytes": 20043,
+      "sha256": "58f1d5ae35848240a0311429eee9ba2d790f9638d37093d639e9fcb1ca18ea77"
+    },
+    "enrichment.py": {
+      "size_bytes": 3904,
+      "sha256": "3fcfa4e2c17fa7458acfcb84306e0a4fa40872b368f78bfa742aec8cf5f14f00"
+    },
+    "evidence.py": {
+      "size_bytes": 3382,
+      "sha256": "04ed961c48c8fc6d7733d7b8e77b37b48b1d01ce37077aee41dc94868ea2e4b7"
+    },
+    "facets.py": {
+      "size_bytes": 7240,
+      "sha256": "1febd0bbadca95b717f66bfc82fc317d1be4f7656b39f0c61d6c1514831ffafc"
+    },
+    "INTEGRATION_REPORT.md": {
+      "size_bytes": 10434,
+      "sha256": "efcf1e2f15291f0217a5196b303c5e5aaac457905c7428763d0a6ba8bdb4d060"
+    },
+    "interval_overview.py": {
+      "size_bytes": 3040,
+      "sha256": "ad64b89f4c6812f00b2feedc717f459886d0239bb627d7c7ac5ad1d4df34e043"
+    },
+    "launch.py": {
+      "size_bytes": 5292,
+      "sha256": "b55cabaa9498bcf8954eee4c78ae507c10071d1a43b0ad7e50ac7bed0f7a7866"
+    },
+    "question_parts.py": {
+      "size_bytes": 2091,
+      "sha256": "9fc07150056ca12ccf4d7954dae95777a8b12831bcfb88389c5355b7975f458a"
+    },
+    "ranking.py": {
+      "size_bytes": 11575,
+      "sha256": "999735cdb501c1ce232f485a8e674dee2b2c8535ccc30a06733343ea08780e2a"
+    },
+    "service.py": {
+      "size_bytes": 4288,
+      "sha256": "a2b146871c1fc88879ed81310e201a9e208db3d9f17ba75d57c297cf6c1dc8b2"
+    },
+    "sitecustomize.py": {
+      "size_bytes": 2898,
+      "sha256": "0c3ae3ae60a1b205e11ce3731faa8cc4c9834d2e70e3ffde2b78f88363f8b84a"
+    },
+    "source_read_sets.json": {
+      "size_bytes": 27190,
+      "sha256": "af0e200be97adfe85f615a1501f953975fbcd2bdde1c17117e258460d23bc614"
+    },
+    "tests/test_v10.py": {
+      "size_bytes": 34949,
+      "sha256": "741dca6b81416b8ab40e1b978ab82615408fd68f9bf940b0e3caf244eae6c3c3"
+    },
+    "v10_envelope.py": {
+      "size_bytes": 17996,
+      "sha256": "944c5d2f0db97685b18dcd5cf92624be3ffcdb72ff241743455178622c5b6aec"
+    },
+    "v10_vectors.py": {
+      "size_bytes": 18736,
+      "sha256": "6fd02f1315c3f7bc214fdcc94b15bab3f5740011ea4946ae478227bd193a425d"
+    },
+    "verify.py": {
+      "size_bytes": 2363,
+      "sha256": "c458e47783a8492c562818fa979ec83954b6a4fc812d3a21638cfe587adda0d4"
+    },
+    "web/index.html": {
+      "size_bytes": 6890,
+      "sha256": "3450029ad265de4057abadc2188a4cd1d98a9b58621413568fe3fbd52194ec3d"
+    },
+    "web/styles.css": {
+      "size_bytes": 10756,
+      "sha256": "8af35cc2024a13a31ab244b4668df048365fdabe28521bf96b6930818ed913f4"
+    }
+  }
+}
