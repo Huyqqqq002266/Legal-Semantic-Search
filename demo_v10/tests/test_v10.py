@@ -402,6 +402,47 @@ class V10ApiTests(unittest.TestCase):
         missing_rec = self.client.get("/api/images/nonexistent_id/p01_p089_Hinh_B_3.png")
         self.assertEqual(missing_rec.status_code, 404)
 
+    def test_natural_sanction_red_light_hybrid_full_preserves_topk(self):
+        query = "Lái xe ô tô vượt đèn đỏ bị xử lý ra sao?"
+        payload = {"mode": "hybrid", "query": query, "top_k": 10}
+        with_answer = self.client.post("/api/search", json={**payload, "include_answer": True})
+        without_answer = self.client.post("/api/search", json={**payload, "include_answer": False})
+        self.assertEqual(with_answer.status_code, 200, with_answer.text)
+        self.assertEqual(without_answer.status_code, 200, without_answer.text)
+        data = with_answer.json()
+        raw = without_answer.json()
+        self.assertEqual(
+            [r["record_id"] for r in data["results"]],
+            [r["record_id"] for r in raw["results"]],
+        )
+        self.assertEqual([r["rank"] for r in data["results"]], list(range(1, 11)))
+        answer = data["answer"]
+        self.assertEqual(answer["status"], "full")
+        excerpts = answer["excerpts"]
+        self.assertTrue(
+            any(
+                "Điều 6 > Khoản 9 > Điểm b" in e["citation_path"]
+                and "18.000.000" in e["excerpt"]
+                and "20.000.000" in e["excerpt"]
+                for e in excerpts
+            ),
+            excerpts,
+        )
+        self.assertTrue(
+            any(
+                "Điều 6 > Khoản 16 > Điểm b" in e["citation_path"]
+                and "04 điểm" in e["excerpt"]
+                for e in excerpts
+            ),
+            excerpts,
+        )
+        top_ids = {r["record_id"] for r in data["results"]}
+        for e in excerpts:
+            if e["record_id"] not in top_ids:
+                self.assertIsNone(e["rank"])
+        for extra in data.get("evidence_pool", []):
+            self.assertIsNone(extra.get("rank"))
+
 
 class V10MissingDenseBundleTests(unittest.TestCase):
     def test_missing_dense_dir_returns_503_mode_unavailable_no_fallback(self):

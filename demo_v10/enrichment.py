@@ -84,4 +84,9 @@ def collect(query, hits, mode, law, active, vectors, trace, carriers, record_typ
             ][:3]
         include(rows, "facet_" + ("dense" if mode == "dense" else "bm25"), fragment)
         calls.append(dict(channel="facet_" + ("dense" if mode == "dense" else "bm25"), query=fragment, top_k=3))
+    if mode not in {"hybrid", "hybrid_rerank"}:
+        carrier_hits = expand(query, hits + extra, {}, active.mapping, carriers, law, record_type)
+        if carrier_hits:
+            include(carrier_hits, "same_article_reference", query)
+            calls.append(dict(channel="same_article_reference", query=query))
     return extra, calls

@@ -309,7 +309,8 @@ def penalties(q, card):
     action = matches[0] if len(matches) == 1 else None
     card.put(label, action, context=True)
     explicitly_asked = re.search(r"tru |diem|xu ly bang|tuoc", q)
-    if explicitly_asked or (include_linked_consequence and action):
+    ask_consequence = include_linked_consequence or bool(re.search(r"\bxu ly\b|\bche tai\b|\bbi sao\b", q))
+    if explicitly_asked or (ask_consequence and action):
         consequence = next(
             (
                 u
@@ -462,13 +463,130 @@ def training(q, card):
         card.ask.append("Bạn hỏi hạng giấy phép nào? Bảng này chỉ quy định B và C1.")
 
 
+_SANCTION_QUERY_RE = re.compile(
+    r"\bphat\b|\btru\s+(?:\w+\s+){0,2}diem\b|\bxu ly\b|\bche tai\b|\btuoc\b|\bbi sao\b|\bbao nhieu tien\b"
+)
+_STRONG_SANCTION_RE = re.compile(r"\b(?:phat|xu phat|che tai|tuoc)\b|\btru\s+(?:\w+\s+){0,2}diem\b")
+_TRAFFIC_CONTEXT_RE = re.compile(
+    r"\b(?:o to|xe con|xe hoi|mo to|xe may|xe gan may|xe tai|lai xe|dieu khien|nguoi lai|"
+    r"den do|den tin hieu|toc do|nong do con|ruou bia|nguoc chieu|cao toc|via he|"
+    r"giay phep|bang lai|gplx|giao thong|vi pham|168)\b"
+)
+
+
+def _is_excluded_from_sanction(q):
+    """Exclude pure traffic rules, TT 38 speed/distance, QCVN signs, TT 35 training, and out-of-scope fee queries."""
+    strong = bool(_STRONG_SANCTION_RE.search(q))
+    if re.search(r"\b(?:38/2024|tt\s*38|thong tu 38)\b", q):
+        return True
+    if re.search(r"\b(?:dong dan cu|khoang cach|cach xe|toc do toi da|toc do khai thac|chay toi da)\b", q) and not (
+        strong or re.search(r"\b(?:qua toc do|vuot toc do)\b", q)
+    ):
+        return True
+    if re.search(r"\b(?:51/2024|tt\s*51|thong tu 51|qcvn)\b", q) and not strong:
+        return True
+    if (
+        re.search(r"\b(?:bien bao|vach ke duong)\b|\b(?:[a-z]{1,2}\.\d{1,3}[a-z]?|r\.e,\d+[a-z]?|s\.g,\d+[a-z]?)\b", q)
+        and not strong
+    ):
+        return True
+    if dat_requirements(q) or learning_format(q) or re.search(
+        r"\b(?:35/2024|tt\s*35|thong tu 35|dao tao|sat hach|hoc lai|ho so|bao luu|phu luc|mau so 0[12]|bai thi)\b",
+        q,
+    ):
+        return True
+    if re.search(r"\b(?:het han|qua (?:thoi )?han)\b", q) and re.search(r"\b(?:thi|sat hach|ho so)\b", q) and not strong:
+        return True
+    if re.search(r"\b(?:la gi|khai niem|dinh nghia|phan biet|khac nhau|thu tu uu tien|tuoi toi da|duoc cap)\b", q) and not strong:
+        return True
+    if (driver_age(q) or ("cao toc" in q and re.search(r"thu phi|thanh toan|tai khoan", q))) and not strong:
+        return True
+    if re.search(r"\b(?:giay phep|bang lai|gplx)\b", q) and re.search(r"\b(?:phan khoi|cm3|kg|\dcc|thoi han|hieu luc|danh muc)\b", q) and not strong:
+        return True
+    if re.search(r"cho.*(?:con|tre|nguoi)|cho vo", q) and vehicle(q) == "moto" and not _SANCTION_QUERY_RE.search(q):
+        return True
+    if re.search(r"\b(?:hoc phi|le phi|gia |mua |ban |thue |sang ten|bao hiem|ho chieu|dang kiem)\b", q) and not strong:
+        return True
+    return False
+
+
+def _has_majority_nd168_sanction_hits(hits, entries):
+    top_hits = [h for h in hits if h.get("rank") is not None] or list(hits)
+    if not top_hits:
+        return False
+    sanction_rids = {
+        u["hit"]["record_id"]
+        for u in entries
+        if not u["role"].startswith("dependency:")
+        and u["path"].startswith("168/2024/NĐ-CP > ")
+        and "phat tien tu" in u["lead"]
+    }
+    count = sum(1 for h in top_hits if h["record_id"] in sanction_rids)
+    return count * 2 > len(top_hits)
+
+
+def is_sanction_intent(query, hits=None, entries=None):
+    """Detect natural sanction/consequence queries (for penalties branch and carrier expansion)."""
+    q = fold(query)
+    if _is_excluded_from_sanction(q):
+        return False
+    if _SANCTION_QUERY_RE.search(q):
+        if _STRONG_SANCTION_RE.search(q) or _TRAFFIC_CONTEXT_RE.search(q):
+            return True
+        if hits and entries and any(
+            not u["role"].startswith("dependency:")
+            and u["path"].startswith("168/2024/NĐ-CP > ")
+            and "phat tien tu" in u["lead"]
+            for u in entries
+        ):
+            return True
+        return False
+    if hits is not None and entries is not None:
+        return _has_majority_nd168_sanction_hits(hits, entries)
+    return False
+
+
+def _qcvn_sign_match(q, hits, entries):
+    if not hits or hits[0].get("record_type") != "qcvn-sign-entry.v1":
+        return None
+    top_id = hits[0]["record_id"]
+    unit = next(
+        (u for u in entries if u["hit"]["record_id"] == top_id and not u["role"].startswith("dependency:")),
+        None,
+    )
+    if not unit:
+        return None
+    codes = re.findall(
+        r"\b(?:[a-z]{1,2}\.\d{1,3}[a-z]?|r\.e,\d+[a-z]?|s\.g,\d+[a-z]?|[gh],\d+[a-z]?|vach\s+\d+(?:\.\d+)?[a-z]?)\b",
+        q,
+    )
+    if not codes:
+        return None
+    matched = [
+        code for code in codes
+        if re.search(r"(?<![a-z0-9])" + re.escape(code) + r"(?![a-z0-9])", unit["value"])
+    ]
+    if not matched:
+        return None
+    return matched[0].upper(), unit
+
+
 def compose_existing(query, hits, read=evidence.read):
     q = fold(query)
     if not hits:
         return result("no_matches", "Chưa tìm thấy bản ghi trong phạm vi đã chọn.")
     card = Card(passages(hits, read))
-    if re.search(r"\bphat\b|tru (?:may |bao nhieu )?diem|xu ly bang", q):
+    explicit_sanction = is_sanction_intent(query)
+    if explicit_sanction:
         penalties(q, card)
+    elif is_sanction_intent(query, hits=hits, entries=card.entries):
+        penalties(q, card)
+        if not card.parts and not card.ask:
+            card.missing.clear()
+    elif (sign_match := _qcvn_sign_match(q, hits, card.entries)):
+        code, unit = sign_match
+        card.put(f"Biển báo / báo hiệu {code}", unit, context=True)
+        return result("full", "Đã đối chiếu trực tiếp quy chuẩn biển báo theo mã được hỏi.", card.parts)
     elif "mui ten" in q:
         if "quay dau" in q or "re trai" in q:
             card.put("Mũi tên rẽ trái và ngoại lệ quay đầu", card.find("mui ten cho phep re trai.*quay dau"))
@@ -538,7 +656,10 @@ def compose_existing(query, hits, read=evidence.read):
             card.put("Khoảng cách theo điều kiện của bảng", table)
             if not facts["weather"]:
                 card.ask.append("Mặt đường, địa hình và tầm nhìn cụ thể như thế nào?")
-    return card.finish() or result("related", "Chưa ghép đủ căn cứ trực tiếp. Có thể đọc các kết quả liên quan.")
+    return card.finish() or result(
+        "related",
+        "Tra cứu ngữ nghĩa tổng quát — đối chiếu trực tiếp các điều khoản khớp nhất bên dưới và bấm Đọc căn cứ để xem nguyên văn.",
+    )
 
 
 def compose(query, hits, read=evidence.read):
@@ -572,7 +693,7 @@ def expand(query, hits, trace, mapping, carriers, law=None, record_type=None):
     for key in ("dense_top60", "rrf_top60", "dense_top20", "rrf_top20"):
         for row in trace.get(key) or ():
             include(row["record_id"], key)
-    if re.search(r"tru (?:may |bao nhieu )?diem|xu ly bang|tuoc|phat.*toc do|toc do.*phat", fold(query)):
+    if is_sanction_intent(query):
         articles = {h["citation_path"].split(" > Khoản")[0] for h in hits + extra}
         for article in sorted(articles):
             for rid in carriers.get(article, []):

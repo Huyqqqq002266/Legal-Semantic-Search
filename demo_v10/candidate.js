@@ -237,6 +237,25 @@ function tableForNormalized(tableView, rawRecord) {
   return wrap;
 }
 
+function renderSignImages(parent, images) {
+  for (const img of images || []) {
+    const fig = node("figure", null, "sign-figure");
+    const imageEl = document.createElement("img");
+    imageEl.src = img.image_url;
+    imageEl.alt = img.caption || ("Hình biển báo " + (img.figure_code || ""));
+    imageEl.loading = "lazy";
+    fig.append(imageEl);
+    const locatorParts = [];
+    if (img.caption) locatorParts.push(img.caption);
+    if (img.gazette_part != null || img.pdf_page != null) {
+      locatorParts.push(`Công báo Phần ${img.gazette_part ?? "?"} · Trang PDF ${img.pdf_page ?? "?"}`);
+    }
+    if (img.image_sha256) locatorParts.push("SHA-256: " + img.image_sha256);
+    fig.append(node("figcaption", locatorParts.join(" · ")));
+    parent.append(fig);
+  }
+}
+
 function renderSignCard(parent, detail) {
   const signView = detail.sign_view || {};
   const record = detail.record || {};
@@ -252,23 +271,7 @@ function renderSignCard(parent, detail) {
   const heading = [signView.annex || record.annex, signView.group_heading || record.group_heading, signView.heading_text || record.heading_text].filter(Boolean).join(" · ");
   if (heading) box.append(node("p", heading, "muted"));
 
-  const images = detail.linked_images || [];
-  for (const img of images) {
-    const fig = node("figure", null, "sign-figure");
-    const imageEl = document.createElement("img");
-    imageEl.src = img.image_url;
-    imageEl.alt = img.caption || ("Hình biển báo " + (img.figure_code || ""));
-    imageEl.loading = "lazy";
-    fig.append(imageEl);
-    const locatorParts = [];
-    if (img.caption) locatorParts.push(img.caption);
-    if (img.gazette_part != null || img.pdf_page != null) {
-      locatorParts.push(`Công báo Phần ${img.gazette_part ?? "?"} · Trang PDF ${img.pdf_page ?? "?"}`);
-    }
-    if (img.image_sha256) locatorParts.push("SHA-256: " + img.image_sha256);
-    fig.append(node("figcaption", locatorParts.join(" · ")));
-    box.append(fig);
-  }
+  renderSignImages(box, detail.linked_images || []);
   textBlock(box, detail.text_original || record.text_original);
   parent.append(box);
 }
@@ -500,14 +503,53 @@ function appendProofLinks(parent, links) {
   }
 }
 
+const GENERAL_RELATED_MESSAGE =
+  "Tra cứu ngữ nghĩa tổng quát — đối chiếu trực tiếp các điều khoản khớp nhất bên dưới và bấm Đọc căn cứ để xem nguyên văn.";
+
+function foldVi(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+}
+
+function snippetText(rawText, maxLen = 280) {
+  const clean = String(rawText || "").replace(/\s+/g, " ").trim();
+  if (!clean || clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen);
+  const spaceIdx = cut.lastIndexOf(" ");
+  return (spaceIdx > maxLen * 0.6 ? cut.slice(0, spaceIdx) : cut).trim() + "…";
+}
+
+function signCodesMatchQuery(codes, query) {
+  const foldedQuery = foldVi(query);
+  return (codes || []).filter(code => {
+    const escaped = foldVi(code).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(foldedQuery);
+  });
+}
+
 function answerFor(data) {
   const answer = data.answer;
   const kinds = {full: "answer", partial: "partial", related: "related", clarify: "clarify", no_matches: "empty"};
-  const box = panel(kinds[answer?.status] || "related", answer?.message);
+  const status = answer?.status || "related";
+  const hasMissing = Boolean(answer?.missing?.length);
+  const hasExcerpts = Boolean(answer?.excerpts?.length);
+  let message = answer?.message;
+  if (
+    status === "related" &&
+    !hasMissing &&
+    !hasExcerpts &&
+    (!message || message.startsWith("Chưa ghép đủ căn cứ trực tiếp"))
+  ) {
+    message = GENERAL_RELATED_MESSAGE;
+  }
+  const box = panel(kinds[status] || "related", message);
   if (data.answer_enrichment) {
     textBlock(box, "Thẻ trả lời có thể lấy thêm căn cứ bằng truy hồi từng vế hoặc dẫn chiếu trong nguồn. Danh sách xếp hạng bên dưới vẫn là kết quả gốc của chế độ; căn cứ ngoài Top-K được ghi riêng.");
   }
-  if (answer?.excerpts.length) textBlock(box, "Trích đoạn đề xuất · Chờ rà soát");
+  if (hasExcerpts) textBlock(box, "Trích đoạn đề xuất · Chờ rà soát");
   for (const item of answer?.excerpts || []) {
     const place = node("section", null, "answer-body");
     const origin = item.rank ? "Hạng " + item.rank : "Bổ sung ngoài Top-" + data.top_k;
@@ -517,11 +559,42 @@ function answerFor(data) {
       node("p", item.citation_path + " · " + origin + reading, "citation"),
       node("blockquote", item.excerpt)
     );
+    const matchedHit = data.results.concat(data.evidence_pool || []).find(h => h.record_id === item.record_id) || {record_id: item.record_id, citation_path: item.citation_path};
+    if (matchedHit.record_type === "qcvn-sign-entry.v1" && matchedHit.linked_images?.length) {
+      renderSignImages(place, matchedHit.linked_images);
+    }
     appendProofLinks(place, item.sources || [item.source]);
     copyCitation(place, item.citation_path);
-    const matchedHit = data.results.concat(data.evidence_pool || []).find(h => h.record_id === item.record_id) || {record_id: item.record_id, citation_path: item.citation_path};
     appendReader(place, matchedHit);
     box.append(place);
+  }
+  const topHit = data.results?.[0];
+  if (!hasExcerpts && topHit?.record_type === "qcvn-sign-entry.v1" && data.query) {
+    const signSlot = node("div", null, "qcvn-direct-slot");
+    box.append(signSlot);
+    void readRecord(topHit.record_id).then(envelope => {
+      const detail = envelope.dataset_response || {};
+      const signView = detail.sign_view || {};
+      const record = detail.record || {};
+      const codes = signView.sign_codes?.length ? signView.sign_codes : (record.sign_codes || []);
+      const matched = signCodesMatchQuery(codes, data.query);
+      if (!matched.length) return;
+      box.dataset.kind = "answer";
+      box.querySelector("h3").textContent = answerTitles.answer;
+      const msgElem = box.querySelector("h3 + p");
+      if (msgElem) msgElem.textContent = "Đã đối chiếu trực tiếp quy chuẩn biển báo theo mã được hỏi.";
+      const place = node("section", null, "answer-body");
+      place.append(
+        node("h4", "Biển báo / báo hiệu " + matched[0]),
+        node("p", topHit.citation_path + " · Hạng 1", "citation"),
+        node("blockquote", detail.text_original || record.text_original || "")
+      );
+      renderSignImages(place, detail.linked_images?.length ? detail.linked_images : (topHit.linked_images || []));
+      if (envelope.source_links?.length) appendProofLinks(place, envelope.source_links);
+      copyCitation(place, topHit.citation_path);
+      appendReader(place, topHit);
+      signSlot.replaceChildren(place);
+    }).catch(() => {});
   }
   if (answer?.missing.length) textBlock(box, "Còn thiếu · " + answer.missing.join(", "));
   return box;
@@ -562,6 +635,19 @@ function rankedCard(hit) {
     thumbRow.append(imgEl, node("small", [firstImg.caption, firstImg.pdf_page ? `Trang Công báo PDF ${firstImg.pdf_page}` : null].filter(Boolean).join(" · "), "muted"));
     card.append(thumbRow);
   }
+
+  const previewBox = node("div", null, "evidence-preview");
+  previewBox.append(node("p", "Đang tải trích đoạn nguyên văn…", "muted"));
+  card.append(previewBox);
+  void readRecord(hit.record_id).then(envelope => {
+    const detail = envelope.dataset_response || {};
+    const rawText = detail.text_original || detail.record?.text_original || detail.record?.source_original || "";
+    const snippet = snippetText(rawText, 280);
+    if (snippet) previewBox.replaceChildren(node("p", snippet));
+    else previewBox.replaceChildren();
+  }).catch(() => {
+    previewBox.replaceChildren();
+  });
 
   const reasons = {
     same_action_and_vehicle: "Khớp hành vi và loại xe",
