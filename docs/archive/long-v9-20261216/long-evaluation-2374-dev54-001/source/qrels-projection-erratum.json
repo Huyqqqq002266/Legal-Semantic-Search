@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-12-14T13:24:06.433575+00:00",
+  "phase": "post_run_metadata_projection_from_pre_run_source_review",
+  "source_review_sha256": "8b0469bad41736b0d265b44d8cf65901ef0e442b157e2938c3676dd6a00caea4",
+  "parent_projection_sha256": "10c7d012d05354a0c379ab4d11906be634a87400820761bcdaa407033768c5b5",
+  "projection_sha256": "abd64cd6f4d3c38dbfa9c3074ea6591284c63d6ff302d29a1550cdcf9cadcbd3",
+  "relevance_and_pairs_identical": true,
+  "corrected_pair_relations": 36,
+  "human_confirmed": 0,
+  "reason": "The initial pair projection retained the first component relation/evidence after max relevance merging. Keep all component relations and evidence; no new judgment, no changed relevance, no Test-dependent ranking selection."
+}

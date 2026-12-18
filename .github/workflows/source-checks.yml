@@ -30,3 +30,8 @@ jobs:
         run: python -B -m unittest v6_demo.test_condition_rank v6_demo.test_integration v6_demo.test_public_rank v6_demo.test_speed_rank -q
       - name: Verify v9 source and portable preparation guards
         run: python -B -m unittest discover -s demo_v9/tests -v
+      - name: Verify v10 archive guards and model-free ranking fixtures
+        run: |
+          python -B -m unittest discover -s tests -p test_v10_preparation.py -v
+          PYTHONPATH=demo_v10 python -B -m unittest demo_v10.tests.test_v10.V10BundleAndRankingTests.test_ranking_expanded_pool_12_plus_6_and_top60_trace demo_v10.tests.test_v10.V10BundleAndRankingTests.test_compose_tt38_q152_q153_clarify_protection -v
+          python -B -c "import sys; sys.path.insert(0, 'demo_v10'); from verify import verify_source; print('v10 source files:', len(verify_source()))"

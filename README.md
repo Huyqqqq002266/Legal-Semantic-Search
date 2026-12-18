@@ -1,52 +1,145 @@
-# Vietnamese Legal Semantic Search
+# Vietnamese Traffic Legal Semantic Search
 
-Tra cứu pháp luật giao thông tiếng Việt theo snapshot **01/01/2025**, với BM25, Dense BGE-M3, Hybrid RRF và Cross-Encoder Reranker.
+Tra cứu pháp luật giao thông bằng câu hỏi tiếng Việt. **Project 2: BM25, Dense, Hybrid và Reranker**, đánh giá chất lượng truy hồi và độ trễ.
 
-## Demo v9 (baseline 8529)
+**Demo chính: v10-candidate.3, 2.824 bản ghi từ 7 nguồn, snapshot 01/01/2025.** Người dùng chấp nhận mốc demo để bàn giao ngày 18/12/2026. Dữ liệu và nhãn giữ trạng thái rà soát thật; đây là demo học thuật, không phải dịch vụ cập nhật luật hiện hành.
 
-Source, cấu hình, giao diện và lock của bản **2.374 bản ghi / 7 nguồn** đã được đưa vào [demo_v9](demo_v9/README.md). Chuẩn bị hai ZIP và cache đúng revision theo hướng dẫn, rồi mở **Mo_Demo_V9.cmd** ở gốc repo (mặc định cổng 8530). Source Git không kèm weights hoặc hai ZIP dữ liệu.
+## Mở demo hằng ngày
 
-Đây là tích hợp baseline hiện có, chưa sửa các khoảng trống dữ liệu/thẻ trả lời và chưa xác nhận lại bốn mode live trong môi trường Windows mới. Nhãn và trạng thái experimental giữ nguyên.
-
-## Main hiện chứa gì?
-
-Nhánh main hợp nhất mã đã push của Huy, handoff model v6 của Hoàng và hồ sơ đánh giá v6 của Long. Khung ban đầu và lịch sử các nhánh được giữ lại; không reset hoặc force-push. Danh sách mốc, cách xử lý lịch sử không chung và giới hạn kiểm: [biên bản tích hợp](docs/handoff/Main_Integration_2026-12-15.md).
-
-**Mã demo đang được theo dõi tại `v6_demo/` là v6, 139 bản ghi. Nó không phải demo v9 2.374 bản ghi tại cổng 8529.** Bản v9 nằm riêng trong `demo_v9/`, giữ nguyên layout tương đối của source 8529 và dùng artifact ngoài Git. Không coi việc tích hợp source là đã hoàn tất dự án hoặc xác minh pháp lý.
-
-## Chạy demo v6 đã có trong Git
-
-Đọc [v6_demo/README.md](v6_demo/README.md) để chuẩn bị Python, dependency và cache model đúng revision. Hai gói phải đúng checksum:
-
-| Gói | Vị trí |
-| --- | --- |
-| `vtls-bm25s-subset-v2-001.zip` và sidecar | Nhận từ Huy, đặt dưới `staging/` hoặc cấu hình `VTLS_BM25_ZIP` |
-| `vtls-retrieval-v6-hybrid-handoff-003.zip` và sidecar | Có trong `artifacts/` từ nhánh Hoàng |
-
-Sau khi chuẩn bị môi trường và dữ liệu, mở `Mo_Demo_V6.cmd` ở gốc repo. Model và venv không nằm trong Git; clone xong chưa đồng nghĩa mở được bốn mode ngay. Đường BM25 dự phòng là `Mo_Demo_V6_BM25.cmd`. Không dùng quyền admin hoặc đổi chính sách Windows làm yêu cầu mặc định.
-
-## Baseline v9 đang bàn giao riêng
-
-Baseline `baseline-8529-20261215-195848+0700.zip` có 2.374 bản ghi. SHA-256: `c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d`.
-
-Nhận gói và sidecar từ Huy, giải nén ngoài cây mã đang sửa, đọc SETUP.md rồi chạy `RUN.cmd --port 8530`. Theo báo cáo bàn giao, bản copy đã kiểm bốn mode trên cùng máy và dùng chung venv/cache; cài sạch offline và trình duyệt thật còn mở. Đây là thông tin báo cáo, không phải lượt kiểm v9 trong đợt merge. [Metadata bàn giao](docs/handoff/Baseline_8529_External.json).
-
-Không đưa cả thư mục `handoff/`, venv, cache, model weights hoặc bản giải nén kiểm thử vào commit. Source v9 hiện được theo dõi trong `demo_v9/`; cách chuẩn bị và giới hạn kiểm được ghi trong hướng dẫn riêng.
-
-## Dữ liệu và đánh giá
-
-- Pipeline và contract: [ingestion](docs/ingestion.md), [trạng thái pipeline](docs/progress/STATUS.md), [README lịch sử](README.pipeline-history.md).
-- Handoff model v6: [phiên bản 3](docs/handoff/Retrieval_V6_Hybrid_Handoff_v3.md).
-- Đánh giá Long v6: [bộ rà BM25](docs/reviews/BM25_Long_Dev_Review_2026-11-19/README.md), [nhãn bổ sung handoff-003](docs/reviews/V6_Hybrid_Handoff_003_Supplemental_Evaluation/results.md).
-
-Các nhãn, corpus và số đo phải gắn đúng phiên bản. Dữ liệu experimental/pending không được coi là đã xác minh pháp lý. Metrics v6 không dùng làm số đo cho v9.
-
-## Kiểm mã
-
-Workflow `Source checks` kiểm cú pháp Python, bốn module unit test của demo v6 và các kiểm tra chuẩn bị source v9, không tải model hoặc chạy benchmark. Đây không phải toàn bộ test pipeline hoặc kiểm bốn model live. Lệnh local tương ứng:
+Sau khi chuẩn bị một lần, nhấp đúp **Mo_Demo.cmd**, hoặc chạy tại thư mục gốc:
 
 ```powershell
-python -B -m unittest v6_demo.test_condition_rank v6_demo.test_integration v6_demo.test_public_rank v6_demo.test_speed_rank -q
+.\Mo_Demo.cmd
 ```
 
-Bộ pipeline đầy đủ nằm trong `tests/`; cần môi trường theo requirements của từng giai đoạn và các artifact/tokenizer opt-in. Không coi thiếu dependency là kiểm đạt hoặc tự sửa dữ liệu để vượt kiểm.
+Mở **http://127.0.0.1:8531/** và chờ trạng thái từng mode. Giữ terminal chạy, dùng **Ctrl+C** tại terminal đó để dừng. Đổi cổng bằng `.\Mo_Demo.cmd --port 8532`; launcher không dừng dịch vụ khác để chiếm cổng.
+
+`Mo_Demo_V10.cmd` mở cùng bản. Baseline v9 giữ tại `demo_v9/` và `Mo_Demo_V9.cmd` (8530); prototype v6 giữ nguyên. Không dùng lệnh Streamlit của prototype để mở v10.
+
+## Chuẩn bị lần đầu trên Windows
+
+### 1. Mã nguồn và Python
+
+```powershell
+git clone https://github.com/Huyqqqq002266/Legal-Semantic-Search.git
+Set-Location .\Legal-Semantic-Search
+py -3.11 -m venv .venv-v10
+$py = '.\.venv-v10\Scripts\python.exe'
+& $py -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+& $py -m pip install -r demo_v9/portable/requirements-runtime.lock.txt
+& $py -m pip check
+```
+
+Nếu đã có repo, giữ thay đổi cá nhân trước khi chuyển sang main/cập nhật; không reset hoặc xóa worktree đang làm. Có thể đặt `VTLS_PYTHON` trỏ tới môi trường đang chạy được. Alias Mo_Demo.cmd nhận `.venv-v10`; launcher gốc còn hỗ trợ các venv cũ và `py -3.11`. Không cần kích hoạt venv hoặc chạy quản trị.
+
+Lock trên là runtime được bàn giao cho v9/v10, với Torch 2.14.1+cpu và model pin dưới đây. Nếu cài lỗi, giữ log để kiểm môi trường, không tự đổi phiên bản model.
+
+### 2. Hai ZIP dữ liệu
+
+Tải vào `artifacts/v10/` trong repo:
+
+| Gói | SHA-256 |
+| --- | --- |
+| [vtls-step7-bundle-v10-003.zip](https://drive.google.com/file/d/1LSaLRc2ZFkF8NNYgwJXOBqN4zCruhtrX/view) | `8f5ed682c7192619eb4032092f4206508454dfa706702b458ff771215f849566` |
+| [vtls-step7-dense-v10-003.zip](https://drive.google.com/file/d/1HgL3POHN34rT_m4HoHMlgohlql1HHuRK/view) | `d27e5949026fdb08e5325d52098657a3d000f4df11bd5b4bff8b2d37fd83b02b` |
+
+```powershell
+& $py -B scripts/prepare_demo_v10.py --bundle-zip artifacts/v10/vtls-step7-bundle-v10-003.zip --dense-zip artifacts/v10/vtls-step7-dense-v10-003.zip
+```
+
+Bộ chuẩn bị kiểm checksum trước khi giải nén vào `staging/huy-step7-bundle-v10-003/`, hỗ trợ dấu phân cách Windows trong ZIP Dense, từ chối traversal/trùng tên, không ghi đè bundle hiện có hoặc xây lại vector. Đây là dữ liệu sinh cục bộ, không đưa vào Git. Có bundle đúng bản ở nơi khác thì mở với `--bundle-dir 'D:\duong-dan\bundle'`.
+
+### 3. Model
+
+Nếu đã có cache đúng revision, mở với `--model-cache 'D:\duong-dan\cache'`. Nếu chưa có, tải một lần qua mạng:
+
+```powershell
+& $py scripts/setup_v10_models.py --cache .model-cache-v10
+```
+
+| Thành phần | Model / revision |
+| --- | --- |
+| Dense | BAAI/bge-m3 — `5617a9f61b028005a4858fdac845db406aefb181` |
+| Reranker | BAAI/bge-reranker-v2-m3 — `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e` |
+| Hybrid | Reciprocal Rank Fusion, k=60 |
+
+Khởi động/truy vấn demo chạy offline; chỉ lệnh tải model cần mạng. Không commit cache. Nếu gặp WinError 4551, cần xử lý môi trường Windows chặn DLL; launcher không thay chính sách bảo mật hoặc fallback ngầm sang BM25.
+
+### 4. Kiểm tra và mở
+
+```powershell
+& $py -B demo_v10/verify.py
+.\Mo_Demo.cmd
+```
+
+Verifier kiểm source manifest, consumer, corpus/BM25 và binding Dense 2824 × 1024; không đo độ chính xác hoặc suy luận model. Thiếu Dense/cache hay không nạp được model thì mode tương ứng trả **503 MODE_UNAVAILABLE**, BM25 vẫn độc lập.
+
+## Demo thể hiện những gì?
+
+- **Tra cứu:** bốn mode, Top-K **3–10**, lọc 7 văn bản và 5 loại bản ghi.
+- **Thẻ trả lời:** trích đoạn có nguồn theo từng vế, điều kiện và phần còn thiếu. Căn cứ bổ sung ngoài Top-K được ghi riêng, không đổi hạng truy hồi gốc.
+- **Đọc căn cứ:** nguyên văn, ngữ cảnh cha, nội dung bắt buộc đọc kèm, bảng/ảnh biển báo, mở nguồn và sao chép trích dẫn.
+- **So sánh:** cùng câu hỏi, Top-K, bộ lọc, corpus và cấu hình. Không so trực tiếp điểm BM25/cosine/RRF/Cross-Encoder vì khác thang đo.
+- **Thử nghiệm:** tùy chọn mở rộng pool 12 RRF + tối đa 6 Dense; phải phân biệt với cấu hình gốc.
+
+Hạng 1 có thể sai. Trạng thái full của bộ ghép không phải nhãn người rà xác nhận. Có một phần căn cứ thì hiển thị phần đó và nêu phần thiếu.
+
+## Dữ liệu
+
+| Nguồn | Bản ghi |
+| --- | ---: |
+| Luật 36/2024/QH15 | 744 |
+| NĐ168/2024/NĐ-CP | 877 |
+| Luật Đường bộ 35/2024/QH15 | 256 |
+| NĐ165/2024/NĐ-CP | 81 |
+| TT38/2024/TT-BGTVT | 48 |
+| TT51/2024/TT-BGTVT và QCVN 41:2024/BGTVT | 463 |
+| TT35/2024/TT-BGTVT | 355 |
+| **Tổng** | **2.824** |
+
+Các loại: chunk.v1, source-retrieval.v1, table-retrieval.v1, qcvn-sign-entry.v1, annex-structured-rule.v1. Số bản ghi không phải số điều luật hay chứng nhận bao phủ toàn văn. Nội dung khác mốc snapshot giữ cảnh báo thời kỳ áp dụng.
+
+## Đánh giá Project 2
+
+Chất lượng dưới đây tính trên **12 câu Dev thuộc 7 nguồn và 54 qrels được AI rà kỹ thuật**, chưa được người rà pháp lý xác nhận. Còn 15 thành phần pending bị loại khỏi mẫu số, 42 Dev chưa có nhãn rà trong gói. Độ trễ tính trên 54 yêu cầu/mode, gồm ghép thẻ và cả lỗi.
+
+| Mode | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | p95 HTTP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BM25 | 0,3217 | 0,4490 | 0,6389 | 0,4101 | 191 ms |
+| Dense | 0,3477 | **0,5464** | 0,5794 | 0,4731 | 1,06 giây |
+| Hybrid | 0,4102 | 0,5297 | 0,6627 | **0,5099** | 590 ms |
+| Reranker | **0,4269** | 0,4741 | **0,8056** | 0,5086 | 25,79 giây |
+
+Hybrid hơn BM25 **8,07 điểm phần trăm Recall@10** trên mẫu này. Dense có Recall@10 cao nhất; Reranker có MRR cao nhất. Trong 216 lượt, 215 thành công; Q042/Reranker trả 504 sau 30,42 giây. Không quy các số này thành độ chính xác toàn bộ 180 câu hoặc câu bất kỳ.
+
+[Hùng ZIP 17/12](https://drive.google.com/file/d/1yW3o7E-ZqBcEqs4CjbdDFX3frtJDjW3h/view) và [Long ZIP 17/12](https://drive.google.com/file/d/10R5M43q2no1VtLKu_xzGdsbeLyXhlgPI/view) giữ trên Drive theo quyền truy cập hiện có; không sao raw log/nhãn riêng tư lên repo công khai. Tải Long ZIP vào artifacts/evaluation rồi tính lại:
+
+```powershell
+& $py scripts/evaluate_v10_handoff.py --handoff-zip artifacts/evaluation/Long-20261217.zip
+```
+
+Bộ 180 câu chia Dev54/Test126 theo nhóm ý định. Test đã dùng chẩn đoán ở phiên trước, không còn là test mù độc lập. Bộ 100 câu cũ và 15 ca biên giữ riêng. Không đưa qrels vào đường runtime để lookup đáp án.
+
+## Mã nguồn và tài liệu
+
+| Đường dẫn | Vai trò |
+| --- | --- |
+| demo_v10/ | Demo chính, UI mới nhất, API/worker/truy hồi/ghép căn cứ |
+| demo_v9/, v6_demo/ | Baseline/prototype để đối chiếu và rollback |
+| src/, schemas/, scripts/ | Pipeline, schema và công cụ |
+| docs/PROJECT_STATUS.md | Trạng thái hiện hành, phạm vi kiểm chứng |
+| docs/DRIVE_INDEX.md | Mục lục tài liệu và gói bàn giao trên Drive |
+| docs/IMPLEMENTATION_V10.md | Phụ lục triển khai cho BRD/SRS/SDD/DDD/nguồn |
+| docs/archive/ | Bàn giao v9 đã công khai trước đây, giữ làm lịch sử |
+
+[Tổng quan Drive](https://docs.google.com/document/d/1ortLo1PkcGKMuYs3LJdELTFN_cCLqldu8QxHCsettp0/edit) · [Hướng dẫn chạy](https://docs.google.com/document/d/1GiL-66sQ67ccSiVriM8q2UBV3o5mzCV-0DS0JRrqn0E/edit) · [Đánh giá](https://docs.google.com/document/d/1mQxvoYwI76XITvKgRZw1xTVLrTSoRCjN5EW4dw459Sw/edit) · [Phụ lục triển khai](https://docs.google.com/document/d/1husmYTnRoMZED2dQjGBYmHkM-m9a4mjM15kWQK61FzE/edit)
+
+## Kiểm thử và giới hạn
+
+```powershell
+& $py -B -m unittest discover -s demo_v10/tests -v
+```
+
+Bộ kiểm v10 đầy đủ cần artifact và cache model. Hosted CI kiểm source, baseline, archive guards và fixture không cần weights; CI xanh không thay kiểm bốn model thật hay trình duyệt trên máy trình bày. Bằng chứng Windows Hùng giữ nguyên cả lượt timeout. Demo hiện dùng adapter bundle, BM25S và cosine NumPy cục bộ, không phải Qdrant live.
+
+Corpus vẫn experimental, applicability=pending_review, release_eligible=false. Mốc demo không biến thành xác minh pháp lý. Raw, artifact và model pin giữ bất biến; không đưa venv/cache/database vào Git.

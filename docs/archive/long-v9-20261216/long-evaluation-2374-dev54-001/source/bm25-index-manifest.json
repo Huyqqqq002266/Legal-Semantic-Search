@@ -1,0 +1,61 @@
+{
+  "dataset_version": "vtls-project2-structured.v9-candidate.1",
+  "index_version": "vtls-bm25s-project2-structured.v1",
+  "snapshot_date": "2025-01-01",
+  "documents": 2374,
+  "record_counts": {
+    "chunk.v1": 2122,
+    "source-retrieval.v1": 228,
+    "table-retrieval.v1": 24
+  },
+  "experimental": true,
+  "release_eligible": false,
+  "queries_ref": "queries",
+  "dataset_manifest_sha256": "e649af71ba8e38b6b53a2d6382d640b8895e66cca3d5826086e63eafd2af59b1",
+  "queries_manifest_sha256": "f8cc9257c410c8eb578d43a0bd1912e3aa5c572829be5e33d7ee0a2045e546f0",
+  "membership_sha256": "f98d74d64ff69eea3e4cd6d6aeadcfc376c85ed8eb8d94804a44abed8124e74e",
+  "search_inputs_sha256": "a9d2ba19a41eef4563c57f8d2fd242a4e01b51e8ce25c62c5224aa1ed1116af6",
+  "config_sha256": "39c8125b9ef70346cf9dc0fb931ddba873db721cc0d4be992f53277496b0ceb6",
+  "search_policy": {
+    "filters": [
+      "source_id",
+      "law_id",
+      "record_type"
+    ],
+    "filter_logic": "and_exact_before_top_k",
+    "scoring_population": "entire_bound_index",
+    "tie_order": "score_desc_record_id_asc",
+    "default_top_k": 10,
+    "top_k": "positive_integer_capped_by_positive_filtered_matches",
+    "lexical_match": "bm25s_lucene_score_gt_0",
+    "padding": false
+  },
+  "runtime": {
+    "dependencies": {
+      "bm25s": "0.3.13",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1"
+    },
+    "python": "3.11.9",
+    "unicode": "14.0.0",
+    "engine_source_sha256": {
+      "__init__.py": "41f51e4b8d9cb72123b4d2e94d20db5a291ab2d82e5ade28cb3ee206c5f8a359",
+      "scoring.py": "859c13bd8e346d0d585b6743aad010b9e9fcbe163b1b3d6f1d67a72e369e2318"
+    }
+  },
+  "frozen_adapter_sha256": "c26a9ed1f4dc096bfead5b454b325fc1bb10e64f590b569c7ab37cfae17bcd49",
+  "files": {
+    "config.json": "39c8125b9ef70346cf9dc0fb931ddba873db721cc0d4be992f53277496b0ceb6",
+    "document_mapping.jsonl": "dc8c5eedd455c47f0f3c1c0adc74bcdf74eaed920012dae2624251f44b3dcbd7",
+    "engine/data.csc.index.npy": "962d9a478421312f9604fb1d1a8d408c280eb3a6cfa80b19d080ae6b5934edf9",
+    "engine/indices.csc.index.npy": "09903b5ca9f1c08e8bf680f24e5d9c4f4abaa643c15eb54beaeceae2d7b51396",
+    "engine/indptr.csc.index.npy": "5c1d4197de613c193ad06bddf8ce6c1c807c68dc20b409dffc2676927d88e0d5",
+    "engine/params.index.json": "a748141bbf465ff7fa12aad553188dfb409d3bcde94b40dd860aa7191e8ca29b",
+    "engine/vocab.index.json": "81e99f7147d04e877baa1550c2bd96f4d17922580349225e38f7438a8965f12c",
+    "queries/limits.queries.jsonl": "d154ec56e282fcaa634e42b4b2e8c15dbd02ed365dc7e79115058947292ae1a3",
+    "queries/manifest.json": "f8cc9257c410c8eb578d43a0bd1912e3aa5c572829be5e33d7ee0a2045e546f0",
+    "queries/new-dev.queries.jsonl": "66f2d5c2e2124caa56042ce6ad0a2cb6f47d5cd8dbca1891079e756beb4c509f",
+    "queries/old-dev.queries.jsonl": "ef2a1feeca67eb05df8caddbd6d7bec49bdc1f7fd742df80cea8e1f8ce770316",
+    "search_inputs.jsonl": "152c351ecbe84ce5ec376c0b01314ce5279286656ec42336405d49ac611f5d27"
+  }
+}

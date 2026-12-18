@@ -1,0 +1,110 @@
+{
+  "demo_build": "vtls-demo-v10.candidate.3",
+  "targets": 2824,
+  "dataset_version": "vtls-step7-verified-bundle.v10-candidate.3",
+  "index_version": "vtls-bm25s-step7.v10-candidate.3",
+  "dense_version": "vtls-dense-bge-m3-step7.v10-candidate.3",
+  "dense_row_order_sha256": "f6e80d77660df9be58d4d0f84f6122d37647e57aa849acbe25d4947d5929be48",
+  "snapshot": "2025-01-01",
+  "experimental": true,
+  "release_eligible": false,
+  "applicability": "pending_review",
+  "origin": "agent_review",
+  "default_port": 8531,
+  "protected_ports": [8515, 8524, 8525, 8526, 8529, 8530],
+  "pinned_sha256": {
+    "dataset/candidate_manifest.json": "2979da70ad465bca9be0f26573b70648b05ae8c2eb9cd113365ab702bee4bb50",
+    "bm25/index_manifest.json": "3e95ea60b8036eb531ac6a91a1a3651dbe322c851cc5e97fb3a7efa3dcc6513e"
+  },
+  "models": {
+    "dense": "BAAI/bge-m3",
+    "dense_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "reranker": "BAAI/bge-reranker-v2-m3",
+    "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "rrf_k": 60,
+    "max_length_dense": 512,
+    "max_length_reranker": 1024
+  },
+  "record_types": [
+    "chunk.v1",
+    "source-retrieval.v1",
+    "table-retrieval.v1",
+    "qcvn-sign-entry.v1",
+    "annex-structured-rule.v1"
+  ],
+  "record_type_labels": {
+    "chunk.v1": "Điều khoản văn bản (chunk.v1)",
+    "source-retrieval.v1": "Mục trích xuất nguồn (source-retrieval.v1)",
+    "table-retrieval.v1": "Bảng biểu quy chuẩn / đào tạo (table-retrieval.v1)",
+    "qcvn-sign-entry.v1": "Biển báo & vạch kẻ đường (qcvn-sign-entry.v1)",
+    "annex-structured-rule.v1": "Quy tắc phụ lục (annex-structured-rule.v1)"
+  },
+  "source_to_law": {
+    "SRC-001": "36/2024/QH15",
+    "SRC-002": "168/2024/NĐ-CP",
+    "SRC-003": "35/2024/QH15",
+    "SRC-004": "165/2024/NĐ-CP",
+    "SRC-005": "38/2024/TT-BGTVT",
+    "SRC-006": "51/2024/TT-BGTVT",
+    "SRC-007": "35/2024/TT-BGTVT"
+  },
+  "sources": [
+    {
+      "source_id": "SRC-001",
+      "law_id": "36/2024/QH15",
+      "title": "Luật Trật tự, an toàn giao thông đường bộ",
+      "expected_count": 744
+    },
+    {
+      "source_id": "SRC-002",
+      "law_id": "168/2024/NĐ-CP",
+      "title": "Nghị định 168/2024/NĐ-CP — Xử phạt VPHC, trừ điểm, phục hồi điểm GPLX",
+      "expected_count": 877
+    },
+    {
+      "source_id": "SRC-003",
+      "law_id": "35/2024/QH15",
+      "title": "Luật Đường bộ",
+      "expected_count": 256
+    },
+    {
+      "source_id": "SRC-004",
+      "law_id": "165/2024/NĐ-CP",
+      "title": "Nghị định 165/2024/NĐ-CP — Quy định chi tiết thi hành Luật Đường bộ",
+      "expected_count": 81
+    },
+    {
+      "source_id": "SRC-005",
+      "law_id": "38/2024/TT-BGTVT",
+      "title": "Thông tư 38/2024/TT-BGTVT — Tốc độ và khoảng cách an toàn",
+      "expected_count": 48
+    },
+    {
+      "source_id": "SRC-006",
+      "law_id": "51/2024/TT-BGTVT",
+      "title": "Thông tư 51/2024/TT-BGTVT & QCVN 41:2024/BGTVT về báo hiệu đường bộ",
+      "expected_count": 463
+    },
+    {
+      "source_id": "SRC-007",
+      "law_id": "35/2024/TT-BGTVT",
+      "title": "Thông tư 35/2024/TT-BGTVT — Đào tạo, sát hạch, cấp giấy phép lái xe",
+      "expected_count": 355
+    }
+  ],
+  "modes": {
+    "bm25": {"phase": "loading"},
+    "dense": {"phase": "loading"},
+    "hybrid": {"phase": "loading"},
+    "hybrid_rerank": {"phase": "loading"}
+  },
+  "search": {
+    "ui_top_k": [3, 4, 5, 6, 7, 8, 9, 10],
+    "api_top_k": [1, 20],
+    "default_top_k": 10,
+    "rrf_k": 60,
+    "evidence_rerank_profile": "evidence-pool18.v3-top60",
+    "default_evidence_rerank": false,
+    "answer_profile": "grounded"
+  }
+}

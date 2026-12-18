@@ -1,0 +1,738 @@
+{
+  "phase": "source_review_before_test_outputs",
+  "created_at": "2026-12-14T09:20:35.593168+00:00",
+  "candidate_lock_sha256": "a92d30fc502c21ab5a4135c860df0e7e24601148026f69fd2915170a7f490be2",
+  "source_review_sha256": "8b0469bad41736b0d265b44d8cf65901ef0e442b157e2938c3676dd6a00caea4",
+  "questions": [
+    "Q001",
+    "Q002",
+    "Q003",
+    "Q004",
+    "Q005",
+    "Q006",
+    "Q007",
+    "Q008",
+    "Q009",
+    "Q010",
+    "Q011",
+    "Q012",
+    "Q013",
+    "Q014",
+    "Q015",
+    "Q016",
+    "Q017",
+    "Q018",
+    "Q019",
+    "Q020",
+    "Q021",
+    "Q022",
+    "Q023",
+    "Q024",
+    "Q025",
+    "Q026",
+    "Q027",
+    "Q028",
+    "Q029",
+    "Q030",
+    "Q031",
+    "Q032",
+    "Q033",
+    "Q034",
+    "Q035",
+    "Q036",
+    "Q037",
+    "Q038",
+    "Q039",
+    "Q040",
+    "Q041",
+    "Q042",
+    "Q043",
+    "Q044",
+    "Q045",
+    "Q046",
+    "Q047",
+    "Q048",
+    "Q049",
+    "Q050",
+    "Q051",
+    "Q052",
+    "Q053",
+    "Q054",
+    "Q055",
+    "Q056",
+    "Q057",
+    "Q058",
+    "Q059",
+    "Q060",
+    "Q061",
+    "Q062",
+    "Q063",
+    "Q064",
+    "Q065",
+    "Q066",
+    "Q067",
+    "Q068",
+    "Q069",
+    "Q070",
+    "Q071",
+    "Q072",
+    "Q073",
+    "Q074",
+    "Q075",
+    "Q076",
+    "Q077",
+    "Q078",
+    "Q079",
+    "Q080",
+    "Q081",
+    "Q082",
+    "Q083",
+    "Q084",
+    "Q085",
+    "Q086",
+    "Q087",
+    "Q088",
+    "Q089",
+    "Q090",
+    "Q091",
+    "Q092",
+    "Q093",
+    "Q094",
+    "Q095",
+    "Q096",
+    "Q097",
+    "Q098",
+    "Q099",
+    "Q100",
+    "Q101",
+    "Q102",
+    "Q103",
+    "Q104",
+    "Q105",
+    "Q106",
+    "Q107",
+    "Q108",
+    "Q109",
+    "Q110",
+    "Q111",
+    "Q112",
+    "Q113",
+    "Q114",
+    "Q115",
+    "Q116",
+    "Q117",
+    "Q118",
+    "Q119",
+    "Q120",
+    "Q121",
+    "Q122",
+    "Q123",
+    "Q124",
+    "Q125",
+    "Q126",
+    "Q127",
+    "Q128",
+    "Q129",
+    "Q130",
+    "Q131",
+    "Q132",
+    "Q133",
+    "Q134",
+    "Q135",
+    "Q136",
+    "Q137",
+    "Q138",
+    "Q139",
+    "Q140",
+    "Q141",
+    "Q142",
+    "Q143",
+    "Q144",
+    "Q145",
+    "Q146",
+    "Q147",
+    "Q148",
+    "Q149",
+    "Q150",
+    "Q151",
+    "Q152",
+    "Q153",
+    "Q154",
+    "Q155",
+    "Q156",
+    "Q157",
+    "Q158",
+    "Q159",
+    "Q160",
+    "Q161",
+    "Q162",
+    "Q163",
+    "Q164",
+    "Q165",
+    "Q166",
+    "Q167",
+    "Q168",
+    "Q169",
+    "Q170",
+    "Q171",
+    "Q172",
+    "Q173",
+    "Q174",
+    "Q175",
+    "Q176",
+    "Q177",
+    "Q178",
+    "Q179",
+    "Q180"
+  ],
+  "queries": [
+    {
+      "query_id": "Q001"
+    },
+    {
+      "query_id": "Q002"
+    },
+    {
+      "query_id": "Q003"
+    },
+    {
+      "query_id": "Q004"
+    },
+    {
+      "query_id": "Q005"
+    },
+    {
+      "query_id": "Q006"
+    },
+    {
+      "query_id": "Q007"
+    },
+    {
+      "query_id": "Q008"
+    },
+    {
+      "query_id": "Q009"
+    },
+    {
+      "query_id": "Q010"
+    },
+    {
+      "query_id": "Q011"
+    },
+    {
+      "query_id": "Q012"
+    },
+    {
+      "query_id": "Q013"
+    },
+    {
+      "query_id": "Q014"
+    },
+    {
+      "query_id": "Q015"
+    },
+    {
+      "query_id": "Q016"
+    },
+    {
+      "query_id": "Q017"
+    },
+    {
+      "query_id": "Q018"
+    },
+    {
+      "query_id": "Q019"
+    },
+    {
+      "query_id": "Q020"
+    },
+    {
+      "query_id": "Q021"
+    },
+    {
+      "query_id": "Q022"
+    },
+    {
+      "query_id": "Q023"
+    },
+    {
+      "query_id": "Q024"
+    },
+    {
+      "query_id": "Q025"
+    },
+    {
+      "query_id": "Q026"
+    },
+    {
+      "query_id": "Q027"
+    },
+    {
+      "query_id": "Q028"
+    },
+    {
+      "query_id": "Q029"
+    },
+    {
+      "query_id": "Q030"
+    },
+    {
+      "query_id": "Q031"
+    },
+    {
+      "query_id": "Q032"
+    },
+    {
+      "query_id": "Q033"
+    },
+    {
+      "query_id": "Q034"
+    },
+    {
+      "query_id": "Q035"
+    },
+    {
+      "query_id": "Q036"
+    },
+    {
+      "query_id": "Q037"
+    },
+    {
+      "query_id": "Q038"
+    },
+    {
+      "query_id": "Q039"
+    },
+    {
+      "query_id": "Q040"
+    },
+    {
+      "query_id": "Q041"
+    },
+    {
+      "query_id": "Q042"
+    },
+    {
+      "query_id": "Q043"
+    },
+    {
+      "query_id": "Q044"
+    },
+    {
+      "query_id": "Q045"
+    },
+    {
+      "query_id": "Q046"
+    },
+    {
+      "query_id": "Q047"
+    },
+    {
+      "query_id": "Q048"
+    },
+    {
+      "query_id": "Q049"
+    },
+    {
+      "query_id": "Q050"
+    },
+    {
+      "query_id": "Q051"
+    },
+    {
+      "query_id": "Q052"
+    },
+    {
+      "query_id": "Q053"
+    },
+    {
+      "query_id": "Q054"
+    },
+    {
+      "query_id": "Q055"
+    },
+    {
+      "query_id": "Q056"
+    },
+    {
+      "query_id": "Q057"
+    },
+    {
+      "query_id": "Q058"
+    },
+    {
+      "query_id": "Q059"
+    },
+    {
+      "query_id": "Q060"
+    },
+    {
+      "query_id": "Q061"
+    },
+    {
+      "query_id": "Q062"
+    },
+    {
+      "query_id": "Q063"
+    },
+    {
+      "query_id": "Q064"
+    },
+    {
+      "query_id": "Q065"
+    },
+    {
+      "query_id": "Q066"
+    },
+    {
+      "query_id": "Q067"
+    },
+    {
+      "query_id": "Q068"
+    },
+    {
+      "query_id": "Q069"
+    },
+    {
+      "query_id": "Q070"
+    },
+    {
+      "query_id": "Q071"
+    },
+    {
+      "query_id": "Q072"
+    },
+    {
+      "query_id": "Q073"
+    },
+    {
+      "query_id": "Q074"
+    },
+    {
+      "query_id": "Q075"
+    },
+    {
+      "query_id": "Q076"
+    },
+    {
+      "query_id": "Q077"
+    },
+    {
+      "query_id": "Q078"
+    },
+    {
+      "query_id": "Q079"
+    },
+    {
+      "query_id": "Q080"
+    },
+    {
+      "query_id": "Q081"
+    },
+    {
+      "query_id": "Q082"
+    },
+    {
+      "query_id": "Q083"
+    },
+    {
+      "query_id": "Q084"
+    },
+    {
+      "query_id": "Q085"
+    },
+    {
+      "query_id": "Q086"
+    },
+    {
+      "query_id": "Q087"
+    },
+    {
+      "query_id": "Q088"
+    },
+    {
+      "query_id": "Q089"
+    },
+    {
+      "query_id": "Q090"
+    },
+    {
+      "query_id": "Q091"
+    },
+    {
+      "query_id": "Q092"
+    },
+    {
+      "query_id": "Q093"
+    },
+    {
+      "query_id": "Q094"
+    },
+    {
+      "query_id": "Q095"
+    },
+    {
+      "query_id": "Q096"
+    },
+    {
+      "query_id": "Q097"
+    },
+    {
+      "query_id": "Q098"
+    },
+    {
+      "query_id": "Q099"
+    },
+    {
+      "query_id": "Q100"
+    },
+    {
+      "query_id": "Q101"
+    },
+    {
+      "query_id": "Q102"
+    },
+    {
+      "query_id": "Q103"
+    },
+    {
+      "query_id": "Q104"
+    },
+    {
+      "query_id": "Q105"
+    },
+    {
+      "query_id": "Q106"
+    },
+    {
+      "query_id": "Q107"
+    },
+    {
+      "query_id": "Q108"
+    },
+    {
+      "query_id": "Q109"
+    },
+    {
+      "query_id": "Q110"
+    },
+    {
+      "query_id": "Q111"
+    },
+    {
+      "query_id": "Q112"
+    },
+    {
+      "query_id": "Q113"
+    },
+    {
+      "query_id": "Q114"
+    },
+    {
+      "query_id": "Q115"
+    },
+    {
+      "query_id": "Q116"
+    },
+    {
+      "query_id": "Q117"
+    },
+    {
+      "query_id": "Q118"
+    },
+    {
+      "query_id": "Q119"
+    },
+    {
+      "query_id": "Q120"
+    },
+    {
+      "query_id": "Q121"
+    },
+    {
+      "query_id": "Q122"
+    },
+    {
+      "query_id": "Q123"
+    },
+    {
+      "query_id": "Q124"
+    },
+    {
+      "query_id": "Q125"
+    },
+    {
+      "query_id": "Q126"
+    },
+    {
+      "query_id": "Q127"
+    },
+    {
+      "query_id": "Q128"
+    },
+    {
+      "query_id": "Q129"
+    },
+    {
+      "query_id": "Q130"
+    },
+    {
+      "query_id": "Q131"
+    },
+    {
+      "query_id": "Q132"
+    },
+    {
+      "query_id": "Q133"
+    },
+    {
+      "query_id": "Q134"
+    },
+    {
+      "query_id": "Q135"
+    },
+    {
+      "query_id": "Q136"
+    },
+    {
+      "query_id": "Q137"
+    },
+    {
+      "query_id": "Q138"
+    },
+    {
+      "query_id": "Q139"
+    },
+    {
+      "query_id": "Q140"
+    },
+    {
+      "query_id": "Q141"
+    },
+    {
+      "query_id": "Q142"
+    },
+    {
+      "query_id": "Q143"
+    },
+    {
+      "query_id": "Q144"
+    },
+    {
+      "query_id": "Q145"
+    },
+    {
+      "query_id": "Q146"
+    },
+    {
+      "query_id": "Q147"
+    },
+    {
+      "query_id": "Q148"
+    },
+    {
+      "query_id": "Q149"
+    },
+    {
+      "query_id": "Q150"
+    },
+    {
+      "query_id": "Q151"
+    },
+    {
+      "query_id": "Q152"
+    },
+    {
+      "query_id": "Q153"
+    },
+    {
+      "query_id": "Q154"
+    },
+    {
+      "query_id": "Q155"
+    },
+    {
+      "query_id": "Q156"
+    },
+    {
+      "query_id": "Q157"
+    },
+    {
+      "query_id": "Q158"
+    },
+    {
+      "query_id": "Q159"
+    },
+    {
+      "query_id": "Q160"
+    },
+    {
+      "query_id": "Q161"
+    },
+    {
+      "query_id": "Q162"
+    },
+    {
+      "query_id": "Q163"
+    },
+    {
+      "query_id": "Q164"
+    },
+    {
+      "query_id": "Q165"
+    },
+    {
+      "query_id": "Q166"
+    },
+    {
+      "query_id": "Q167"
+    },
+    {
+      "query_id": "Q168"
+    },
+    {
+      "query_id": "Q169"
+    },
+    {
+      "query_id": "Q170"
+    },
+    {
+      "query_id": "Q171"
+    },
+    {
+      "query_id": "Q172"
+    },
+    {
+      "query_id": "Q173"
+    },
+    {
+      "query_id": "Q174"
+    },
+    {
+      "query_id": "Q175"
+    },
+    {
+      "query_id": "Q176"
+    },
+    {
+      "query_id": "Q177"
+    },
+    {
+      "query_id": "Q178"
+    },
+    {
+      "query_id": "Q179"
+    },
+    {
+      "query_id": "Q180"
+    }
+  ],
+  "total": 180,
+  "dev": 54,
+  "test": 126,
+  "human_confirmed": 0,
+  "origin": "agent_review",
+  "independent": false,
+  "blind": false,
+  "limitations": "Source-derived positive/reference pool; no exhaustive negative judgments. Native text/locator checks do not establish visual correctness of missing figures/tables or legal edition. Unresolved items retained, not forced into accepted labels."
+}

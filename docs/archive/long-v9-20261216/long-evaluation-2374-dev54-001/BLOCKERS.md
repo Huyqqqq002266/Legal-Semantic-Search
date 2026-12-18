@@ -1,0 +1,8 @@
+# Blockers to complete Long's handoff
+
+1. **Accepted source review:** The required small reviewed set (at least 12 Dev queries across all seven sources and the penalty/rule/table/multi-part categories) is not established by the supplied archive. Existing 180-query review material and 1,030 qrel pairs are agent-proposed, not independent human acceptance. A human reviewer must adjudicate the complete candidate pool for the chosen subset, record true reviewer/time/evidence and leave uncertain items pending.
+2. **Full same-condition runs:** Stored full Dev54 exists for Hybrid only. BM25, Dense, and Hybrid+Reranker each have warmup/smoke rows only. Their stored requests cannot be expanded into full rankings. Need fresh 54-query Top-10 runs against the same locked 2,374 mapping/config, with Guided and rule-preference flags off, while logging requested and executed mode, errors/timeouts and per-query HTTP timing.
+3. **Hybrid–BM25 conclusion:** No full Dev54 BM25 comparison exists, so delta metrics and a claim that Hybrid wins or loses are null.
+4. **Local replay not available:** The saved ZIP has the retrieval artifacts but no runnable model environment or model weights. The local demo endpoint was not reachable in the earlier preflight, and the workspace `.venv` launcher currently fails with Windows `Access is denied`. This pack therefore reuses stored Hybrid logs and does not install dependencies or download models.
+
+The package is reviewable and reproducible from its included source files, but Long's deliverable is **not complete** until these blockers are closed. Do not convert proposed or missing labels to accepted/irrelevant and do not infer missing mode runs from Hybrid's embedded component ranks.

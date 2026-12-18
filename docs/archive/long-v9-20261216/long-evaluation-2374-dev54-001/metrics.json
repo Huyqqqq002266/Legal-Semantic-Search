@@ -1,0 +1,198 @@
+{
+  "answer_card_status_counts_separate_from_retrieval_metrics": {
+    "clarify": 4,
+    "full": 31,
+    "partial": 7,
+    "related": 12
+  },
+  "answer_status_counts": {
+    "clarify": 4,
+    "full": 31,
+    "partial": 7,
+    "related": 12
+  },
+  "evaluation_id": "long-evaluation-2374-dev54-001",
+  "integrity": {
+    "duplicate_mapping_ids": 0,
+    "inner_retrieval_zip_crc": "pass",
+    "new_target_appearances_in_hybrid_dev54_top10": 32,
+    "new_targets_total": 18,
+    "new_targets_with_any_qrel": 0,
+    "outer_zip_crc": "pass",
+    "qrel_pairs_total": 1030,
+    "qrel_pairs_with_missing_record_id": 0,
+    "qrel_pairs_with_payload_mismatch": 0,
+    "result_ids_outside_final_mapping": 0,
+    "retrieval_mapping_record_count": 2374,
+    "sidecar_sha256_match": true
+  },
+  "judgments": {
+    "completeness_counts_all_proposals": {
+      "partial_component": 1030
+    },
+    "dev_proposed_positive_pairs": 233,
+    "dev_proposed_qrel_pairs": 233,
+    "dev_queries_with_proposed_qrels": 44,
+    "dev_queries_without_qrels": 10,
+    "qrel_coverage_by_dev_source": {
+      "SRC-001": {
+        "covered": 12,
+        "dev_total": 12
+      },
+      "SRC-002": {
+        "covered": 15,
+        "dev_total": 15
+      },
+      "SRC-003": {
+        "covered": 3,
+        "dev_total": 3
+      },
+      "SRC-004": {
+        "covered": 2,
+        "dev_total": 3
+      },
+      "SRC-005": {
+        "covered": 3,
+        "dev_total": 3
+      },
+      "SRC-006": {
+        "covered": 3,
+        "dev_total": 9
+      },
+      "SRC-007": {
+        "covered": 6,
+        "dev_total": 9
+      }
+    },
+    "qrel_query_ids_total": 157,
+    "qrel_rows_total": 1030,
+    "relation_counts_all_proposals": {
+      "dependency_only": 540,
+      "direct": 490
+    },
+    "relevance_counts_all_proposals": {
+      "1": 504,
+      "2": 526
+    },
+    "review_acceptance": {
+      "blind": false,
+      "human_confirmed": 0,
+      "independent": false,
+      "qrel_origin_counts": {
+        "agent_review": 1030
+      },
+      "qrel_pairs_with_relevance_zero": 0,
+      "qrel_status_counts": {
+        "proposed_agent_source_reference": 1030
+      }
+    }
+  },
+  "latency_ms": {
+    "case": "stored Hybrid Dev54 only",
+    "encode": {
+      "max": 423.7209000002622,
+      "n": 54,
+      "p50_median": 274.40279999996164,
+      "p95_nearest_rank": 387.51589999992575
+    },
+    "errors": 0,
+    "http": {
+      "http_status_counts": {
+        "200": 54
+      },
+      "max": 2542.689100000189,
+      "min": 318.35369999998875,
+      "n": 54,
+      "p50_median": 428.4457999999631,
+      "p95_nearest_rank": 1034.768299999996
+    },
+    "method": "p50 is the median; p95 is nearest-rank, sorted[ceil(0.95*n)-1]; warmup and smoke excluded",
+    "search": {
+      "max": 448.00359999999273,
+      "n": 54,
+      "p50_median": 299.2756000001009,
+      "p95_nearest_rank": 411.90210000013394
+    },
+    "server": {
+      "max": 2535.313000000315,
+      "n": 54,
+      "p50_median": 415.99589999987074,
+      "p95_nearest_rank": 1027.9258999999001
+    },
+    "timeouts": 0
+  },
+  "official_metrics": {
+    "hybrid_minus_bm25": null,
+    "reason": "No accepted human qrels; qrels are agent proposals and 10 of 54 Dev queries have no proposed qrel. The locked evaluation contract requires accepted judgments for official metrics.",
+    "reason_comparison": "No full BM25 Dev54 run exists in the supplied baseline logs.",
+    "status": "PENDING_LABELS",
+    "values": null
+  },
+  "proposed_pool_diagnostic": {
+    "formula": {
+      "mrr_at10": "reciprocal rank of first retrieved proposed positive; 0 if none in Top-10",
+      "observed_ndcg_at10": "gain 2^relevance-1 for qrel-matched results at their original ranks; IDCG from proposed positives only",
+      "recall": "retrieved records with proposed relevance >= 1 divided by proposed positives for that query"
+    },
+    "metrics_are_macro_means_by_query": true,
+    "mode": "hybrid",
+    "positive_reference_pairs": 233,
+    "queries": 44,
+    "status": "diagnostic_only_not_official",
+    "top10_records_not_in_qrel_by_query_total": 426,
+    "unjudged_handling": "Results absent from the positive-reference qrels remain unjudged; metrics describe only overlap with the incomplete proposed reference pool, not legal recall or accuracy.",
+    "values": {
+      "mrr_at10": 0.7338383838383838,
+      "observed_ndcg_at10": 0.5976162227840885,
+      "recall_at10": 0.5962664279500404,
+      "recall_at5": 0.4531392185698406
+    }
+  },
+  "stored_run_coverage": {
+    "all_hybrid_dev_http_status_counts": {
+      "200": 54
+    },
+    "all_hybrid_dev_requested_mode_matches_executed": true,
+    "all_rows": 88,
+    "dev54_rows_by_executed_mode": {
+      "bm25": 0,
+      "dense": 0,
+      "hybrid": 54,
+      "hybrid_rerank": 0
+    },
+    "hybrid_dev_all_top_k_10": true,
+    "hybrid_dev_evidence_rerank_off": true,
+    "hybrid_dev_guided_off": true,
+    "hybrid_dev_penalty_and_condition_preferences_off": true,
+    "measurements_reused": {
+      "bm25": 0,
+      "dense": 0,
+      "hybrid": 54,
+      "hybrid_rerank": 0
+    },
+    "new_four_mode_dev54_rerun_performed": false,
+    "rows_by_phase": {
+      "measurement": 54,
+      "smoke": 30,
+      "warmup": 4
+    },
+    "rows_by_requested_mode": {
+      "bm25": 5,
+      "dense": 5,
+      "hybrid": 73,
+      "hybrid_rerank": 5
+    }
+  },
+  "target": {
+    "baseline_zip_sha256": "c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d",
+    "dataset_version": "vtls-project2-structured.v9-candidate.1",
+    "dev_queries_sha256": "ba4ebf581c49bac11c9ef5880e78f6c81b07fef6606ace475b90b069a7653ce3",
+    "dev_query_count": 54,
+    "live_runs_jsonl_sha256": "6dae037da45677a38ec99159e3bc869b22bda0c8d661177ffc5e4733a59c7e95",
+    "nested_retrieval_zip_sha256": "7730917845983afcf3dba4d17fdd3f0787b657acbf6a5f46e6dc8872e3228324",
+    "snapshot_date": "2025-01-01",
+    "source_review_manifest_sha256": "e0bb5d5ede21c72b7c29b125915f320648b4da3a097cfec2efca6e257d3f0098",
+    "source_review_qrels_sha256": "10c7d012d05354a0c379ab4d11906be634a87400820761bcdaa407033768c5b5",
+    "target_records": 2374
+  }
+}

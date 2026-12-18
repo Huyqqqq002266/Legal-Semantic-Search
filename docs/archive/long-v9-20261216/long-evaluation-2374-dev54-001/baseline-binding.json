@@ -1,0 +1,35 @@
+{
+  "baseline_zip": "C:\\Users\\ADMIN\\Downloads\\baseline-8529-20261215-195848+0700.zip",
+  "baseline_zip_sha256": "c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d",
+  "dataset_version": "vtls-project2-structured.v9-candidate.1",
+  "dev_queries": 54,
+  "dev_queries_csv_sha256": "ba4ebf581c49bac11c9ef5880e78f6c81b07fef6606ace475b90b069a7653ce3",
+  "dev_query_ids_sha256": "6d1f458aa04739af11202a56fe51847343973e90ca2fc6cd505bd0964f442035",
+  "interpretation": "Integrity/binding validation only; not legal source verification or human relevance acceptance.",
+  "mapping_record_ids_unique": true,
+  "mapping_records": 2374,
+  "nested_retrieval_zip_sha256": "7730917845983afcf3dba4d17fdd3f0787b657acbf6a5f46e6dc8872e3228324",
+  "qrel_pairs_total": 1030,
+  "qrel_payload_matches": 1030,
+  "qrel_payload_mismatches": 0,
+  "qrel_record_id_missing": 0,
+  "qrels_sha256": "10c7d012d05354a0c379ab4d11906be634a87400820761bcdaa407033768c5b5",
+  "review_acceptance": {
+    "blind": false,
+    "human_confirmed": 0,
+    "independent": false,
+    "qrel_origin_counts": {
+      "agent_review": 1030
+    },
+    "qrel_pairs_with_relevance_zero": 0,
+    "qrel_status_counts": {
+      "proposed_agent_source_reference": 1030
+    }
+  },
+  "sidecar": "C:\\Users\\ADMIN\\Downloads\\baseline-8529-20261215-195848+0700.zip.sha256",
+  "snapshot_date": "2025-01-01",
+  "stored_hybrid_dev54_query_texts_match_dev_csv": true,
+  "stored_hybrid_dev54_result_ids_in_mapping": true,
+  "stored_hybrid_dev54_rows": 54,
+  "target_records": 2374
+}

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal Semantic Search v10 | Project 2</title>
+  <link rel="stylesheet" href="/assets/styles.css?v=v10-candidate-3">
+  <script src="/assets/app.js?v=v10-candidate-3" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M3 14l2-7 2 7a2 2 0 0 1-4 0Z"/>
+            <path d="M17 14l2-7 2 7a2 2 0 0 1-4 0Z"/>
+            <path d="M8 21h8"/>
+          </svg>
+        </span>
+        <div>
+          <strong>Legal Semantic Search · v10</strong>
+          <small>Nhóm Project 2 · 7 nguồn văn bản &amp; QCVN</small>
+        </div>
+      </div>
+      <span class="badge" id="status-banner">v10-candidate.3 | 2.824 bản ghi | Snapshot 2025-01-01 | experimental / pending_review</span>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="shell">
+      <div class="intro">
+        <h1>Tra cứu pháp luật giao thông đường bộ</h1>
+        <p id="snapshot">Đang xác nhận gói dữ liệu v10-candidate.3…</p>
+      </div>
+      <nav class="tabs" aria-label="Chế độ xem" role="tablist">
+        <button id="tab-search" role="tab" aria-controls="panel-search" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Tra cứu</span>
+        </button>
+        <button id="tab-compare" role="tab" aria-controls="panel-compare" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/>
+            <path d="M7 16v-5"/>
+            <path d="M12 16V7"/>
+            <path d="M17 16v-8"/>
+          </svg>
+          <span>So sánh &amp; đánh giá</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <main class="shell main-workspace">
+    <div class="workspace">
+      <aside aria-label="Phạm vi nguồn">
+        <details class="card scope" id="scope-panel" open>
+          <summary>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            </svg>
+            <span>Xem phạm vi tra cứu</span>
+          </summary>
+          <p id="source-totals" class="muted scope-summary">Đang kiểm tra danh mục…</p>
+          <p id="dataset-versions" class="tech-tag-line"></p>
+          <div id="source-filter" class="filter-group" hidden>
+            <label for="law-filter">Lọc theo văn bản</label>
+            <select id="law-filter"><option value="">Tất cả 7 văn bản có chỉ mục</option></select>
+          </div>
+          <div id="type-filter" class="filter-group" hidden>
+            <label for="record-type-filter">Lọc theo loại bản ghi</label>
+            <select id="record-type-filter"><option value="">Tất cả 5 loại bản ghi</option></select>
+          </div>
+          <ul id="source-list" class="source-list"></ul>
+        </details>
+      </aside>
+
+      <section id="panel-search" aria-labelledby="tab-search" role="tabpanel">
+        <form id="search-form" class="card search-card">
+          <div class="field-header">
+            <label for="query" class="field-title">Câu hỏi của bạn</label>
+            <span class="shortcut-hint">Nhấn Ctrl + Enter để tra cứu nhanh</span>
+          </div>
+          <div class="query-row">
+            <textarea id="query" rows="2" maxlength="1000" required placeholder="Ví dụ: Biển báo P.103a cấm xe ô tô hoặc NĐ 168 Điều 7 Khoản 7"></textarea>
+            <button type="submit" id="search-button" class="primary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <span>Tra cứu quy định</span>
+            </button>
+          </div>
+          <div class="examples" aria-label="Câu hỏi mẫu">
+            <span class="examples-label">Câu hỏi gợi ý:</span>
+            <button type="button" class="chip" data-query="Biển báo P.103a cấm xe ô tô">Biển báo P.103a</button>
+            <button type="button" class="chip" data-query="Người điều khiển xe mô tô thực hiện hành vi tại Điều 7 Khoản 7 điểm a, c, d Nghị định 168 bị phạt tiền và trừ điểm như thế nào?">NĐ 168 Điều 7 K7</button>
+            <button type="button" class="chip" data-query="Lái xe ô tô vượt đèn đỏ bị xử lý ra sao?">Ô tô vượt đèn đỏ</button>
+            <button type="button" class="chip" data-query="Trong khu đông dân cư không có biển báo tốc độ thì đường có dải phân cách giữa và đường hai chiều được chạy tối đa bao nhiêu km/h?">Tốc độ TT 38 (Q152)</button>
+          </div>
+          <fieldset class="modes">
+            <legend>Chế độ tra cứu</legend>
+            <div class="mode-grid">
+              <label class="mode">
+                <span><input type="radio" name="mode" value="bm25" disabled> BM25 v10 · Từ khóa</span>
+                <small id="bm25-status">Đang kiểm tra</small>
+              </label>
+              <label class="mode">
+                <span><input type="radio" name="mode" value="dense" disabled> Dense v10 · BGE-M3</span>
+                <small id="dense-status">Đang kiểm tra</small>
+              </label>
+              <label class="mode">
+                <span><input type="radio" name="mode" value="hybrid" checked disabled> Hybrid RRF v10</span>
+                <small id="hybrid-status">Đang kiểm tra</small>
+              </label>
+              <label class="mode">
+                <span><input type="radio" name="mode" value="hybrid_rerank" disabled> Hybrid + Reranker v10</span>
+                <small id="hybrid_rerank-status">Đang kiểm tra</small>
+              </label>
+            </div>
+          </fieldset>
+          <div class="options-bar">
+            <div class="controls">
+              <label for="top-k">Số kết quả <select id="top-k" name="top_k"></select></label>
+            </div>
+            <label class="condition-option"><input type="checkbox" id="evidence-rerank" autocomplete="off" disabled> Xếp lại theo căn cứ đã đối chiếu (mở rộng pool 12+6, trace Top-60)</label>
+          </div>
+          <p id="search-notice" class="form-notice" role="status" hidden></p>
+        </form>
+        <div id="results" aria-label="Kết quả tra cứu" aria-busy="false"></div>
+      </section>
+
+      <section id="panel-compare" aria-labelledby="tab-compare" role="tabpanel" hidden>
+        <form id="compare-form" class="card search-card">
+          <div class="field-header">
+            <label for="compare-query" class="field-title">Cùng một câu hỏi, cùng phạm vi</label>
+            <span class="shortcut-hint">Nhấn Ctrl + Enter để chạy so sánh</span>
+          </div>
+          <div class="query-row">
+            <textarea id="compare-query" rows="2" maxlength="1000" required placeholder="Nhập câu hỏi muốn so sánh"></textarea>
+            <button type="submit" class="primary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"/>
+                <path d="M7 16v-5"/>
+                <path d="M12 16V7"/>
+                <path d="M17 16v-8"/>
+              </svg>
+              <span>Chạy so sánh</span>
+            </button>
+          </div>
+          <div class="options-bar">
+            <div class="controls">
+              <label for="compare-k">Top-K <select id="compare-k"></select></label>
+            </div>
+            <label class="condition-option"><input type="checkbox" id="compare-evidence-rerank" autocomplete="off" disabled> So thêm cấu hình đối chiếu căn cứ (pool 12+6, trace Top-60)</label>
+          </div>
+          <p class="muted config-line">Các lượt đều dùng gói v10-candidate.3 (2.824 bản ghi), cùng câu hỏi, bộ lọc và Top-K; mode chưa sẵn sàng sẽ trả 503 MODE_UNAVAILABLE (không fallback).</p>
+        </form>
+        <div id="comparison" aria-label="Kết quả so sánh"></div>
+        <section class="card benchmark" aria-labelledby="bench-title">
+          <h2 id="bench-title">Trạng thái đánh giá</h2>
+          <div id="metrics"><p class="muted">Gói v10-candidate.3 ở trạng thái experimental / pending_review; không gộp số đo đánh giá từ v9.</p></div>
+        </section>
+      </section>
+    </div>
+
+    <footer>
+      <span>Legal Semantic Search · v10-candidate.3 · 2.824 bản ghi</span>
+      <span>Snapshot 2025-01-01 · experimental / pending_review · Chưa xác minh pháp lý.</span>
+    </footer>
+  </main>
+</body>
+</html>

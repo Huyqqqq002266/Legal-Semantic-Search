@@ -1,0 +1,5 @@
+mode,warmup_rows,smoke_rows,dev54_measurement_rows,all_measurement_rows,stored_requested_mode_matches_executed
+bm25,1,4,0,0,True
+dense,1,4,0,0,True
+hybrid,1,18,54,54,True
+hybrid_rerank,1,4,0,0,True

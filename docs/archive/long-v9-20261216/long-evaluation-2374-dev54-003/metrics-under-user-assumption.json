@@ -1,0 +1,147 @@
+{
+  "assumption": {
+    "10_unlabeled_dev_queries_excluded": true,
+    "actual_human_review_event_present": false,
+    "actual_origin_and_status_rewritten": false,
+    "assumption_scope": "The 233 existing positive qrel pairs across 44 Dev queries only.",
+    "negative_labels_created": 0,
+    "statement": "Treat existing Dev54 agent-proposed qrel labels as confirmed for this pool diagnostic.",
+    "unjudged_items_converted_to_zero": false,
+    "user_requested_assumption_applied": true
+  },
+  "label_provenance": {
+    "dev_disputes_highlighted_in_important_disputes": [
+      "Q152",
+      "Q153"
+    ],
+    "original_manifest_blind": false,
+    "original_manifest_human_confirmed": 0,
+    "original_manifest_independent": false,
+    "original_qrel_origins": {
+      "agent_review": 1030
+    },
+    "original_qrel_statuses": {
+      "proposed_agent_source_reference": 1030
+    },
+    "projection_erratum_corrected_pair_relations": 36,
+    "projection_erratum_relevance_and_pairs_identical": true,
+    "unresolved_dev_dispute_rows": [
+      "Q055",
+      "Q064",
+      "Q097",
+      "Q106",
+      "Q107",
+      "Q108",
+      "Q118",
+      "Q119",
+      "Q120",
+      "Q127",
+      "Q128",
+      "Q129",
+      "Q136",
+      "Q137",
+      "Q138",
+      "Q153",
+      "Q172",
+      "Q173",
+      "Q174"
+    ]
+  },
+  "pool": {
+    "assumed_positive_qrel_pairs": 233,
+    "explicit_relevance_zero_pairs": 0,
+    "first_positive_rank_mean_when_hit": 2.0930232558139537,
+    "first_positive_rank_median_when_hit": 1,
+    "grades": {
+      "1": 75,
+      "2": 158
+    },
+    "macro_metrics": {
+      "mrr_at10": 0.7338383838383838,
+      "observed_ndcg_at10": 0.5976162227840885,
+      "recall_at10": 0.5962664279500404,
+      "recall_at5": 0.4531392185698406
+    },
+    "metrics_scope": "Pool diagnostic only, not corpus-wide legal recall or final acceptance. Uses known positive qrel gains; absent results remain unjudged.",
+    "qrel_coverage_by_source": {
+      "SRC-001": {
+        "dev_queries": 12,
+        "labeled_queries": 12
+      },
+      "SRC-002": {
+        "dev_queries": 15,
+        "labeled_queries": 15
+      },
+      "SRC-003": {
+        "dev_queries": 3,
+        "labeled_queries": 3
+      },
+      "SRC-004": {
+        "dev_queries": 3,
+        "labeled_queries": 2
+      },
+      "SRC-005": {
+        "dev_queries": 3,
+        "labeled_queries": 3
+      },
+      "SRC-006": {
+        "dev_queries": 9,
+        "labeled_queries": 3
+      },
+      "SRC-007": {
+        "dev_queries": 9,
+        "labeled_queries": 6
+      }
+    },
+    "qrel_coverage_percent": 81.48148148148148,
+    "queries_total": 54,
+    "queries_with_assumed_qrels": 44,
+    "queries_without_qrels_excluded": 10,
+    "relation_grade_counts": {
+      "dependency_only:rel1": 75,
+      "dependency_only:rel2": 2,
+      "direct:rel2": 156
+    },
+    "top10_first_positive_rank_distribution": {
+      "1": 27,
+      "2": 6,
+      "3": 3,
+      "4": 2,
+      "5": 2,
+      "6": 1,
+      "9": 2,
+      "no_hit": 1
+    }
+  },
+  "run_coverage": {
+    "four_mode_comparison_complete": false,
+    "official_metrics_status": "PENDING_HUMAN_REVIEW_AND_FULL_MODE_RUNS",
+    "stored_full_bm25_dev54": 0,
+    "stored_full_dense_dev54": 0,
+    "stored_full_hybrid_dev54": 54,
+    "stored_full_hybrid_rerank_dev54": 0
+  },
+  "scenario_id": "long-evaluation-2374-dev54-002-user-assumed-pool-qrels",
+  "source_self_audit": {
+    "mismatches": 0,
+    "normalized_object_hash_exact": 2738,
+    "qrel_pairs_all_sources": 1030,
+    "qrel_payload_matches_locked_index": 1030,
+    "quote_hash_exact": 2738,
+    "raw_object_hash_exact": 2738,
+    "scope": "Source artifact, quote, span, and payload binding verification. Does not establish edition provenance, legal effect, applicability, or exhaustive relevance.",
+    "source_evidence_rows": 2738,
+    "span_equals_quote_exact": 2738
+  },
+  "target": {
+    "baseline_zip_sha256": "c144c924cc90a2dbb4b38daa494bf6f278db4e33d3d89120984804300b98318d",
+    "corpus_zip_sha256": "d84f0d98e17fd6a511a3921b17c1608332ab18fccdc44792bedd95a3ee9c2bb4",
+    "dataset_version": "vtls-project2-structured.v9-candidate.1",
+    "dev_queries": 54,
+    "parent_manifest_sha256": "c2d207523d296a6e3edf49b14286d9f04660f2f2a531719081d2f1ece6086e36",
+    "parent_run_id": "long-evaluation-2374-dev54-001",
+    "records": 2374,
+    "retrieval_zip_sha256": "7730917845983afcf3dba4d17fdd3f0787b657acbf6a5f46e6dc8872e3228324",
+    "snapshot_date": "2025-01-01"
+  }
+}

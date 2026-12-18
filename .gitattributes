@@ -21,3 +21,6 @@ docs/reviews/BM25_Long_Dev_Review_2026-11-19/v6-candidate-run-001/review_queue.x
 # Frozen v9 payload: preserve original bytes for source hash validation
 /demo_v9/repo/** -text whitespace=cr-at-eol
 /demo_v9/portable/** -text whitespace=cr-at-eol
+
+# Imported public handoff snapshots retain their original byte layout.
+/docs/archive/** -text whitespace=cr-at-eol
