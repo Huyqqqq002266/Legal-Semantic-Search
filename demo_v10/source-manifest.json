@@ -26,8 +26,8 @@
       "sha256": "4d2605edc475f77da877f0a4a02a813360e77c419e2847ead06f5a91b26930fb"
     },
     "candidate.js": {
-      "size_bytes": 38165,
-      "sha256": "4bb4b1cf0e302bede0cbfafcaa4f54e5077a4610523e6d47f06ee7a3956e32d2"
+      "size_bytes": 50974,
+      "sha256": "b15112ea0fcd9db6b0e4edad7d51c6d8ee8308cc511c0130da100cfea1fb762f"
     },
     "candidate.py": {
       "size_bytes": 7949,
@@ -110,12 +110,12 @@
       "sha256": "c458e47783a8492c562818fa979ec83954b6a4fc812d3a21638cfe587adda0d4"
     },
     "web/index.html": {
-      "size_bytes": 6890,
-      "sha256": "3450029ad265de4057abadc2188a4cd1d98a9b58621413568fe3fbd52194ec3d"
+      "size_bytes": 9842,
+      "sha256": "d53eac92d14e7a4a9875acc0d7f3207f650b98b9b61e0b6e4fc2ba7fcb17c278"
     },
     "web/styles.css": {
-      "size_bytes": 10756,
-      "sha256": "8af35cc2024a13a31ab244b4668df048365fdabe28521bf96b6930818ed913f4"
+      "size_bytes": 26440,
+      "sha256": "264f7bde2fdb4a9f628bd41178465e3b411d9e6855a6410b26a476d54c15fa6e"
     }
   }
 }

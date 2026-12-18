@@ -25,6 +25,23 @@ const formatTime = ms => ms < 1000 ? ms.toFixed(1) + " ms" : (ms / 1000).toFixed
 const lawTitles = {};
 let modeStatus = {};
 
+const VI_STOPWORDS = new Set([
+  "là", "của", "và", "bị", "ra", "sao", "thế", "nào", "như", "khi",
+  "có", "được", "với", "trong", "cho", "về", "các", "một", "những",
+  "tại", "theo", "nếu", "thì", "bao", "nhiêu", "mấy",
+]);
+const VI_STOPWORDS_FOLDED = new Set([
+  "la", "cua", "va", "bi", "ra", "sao", "the", "nao", "nhu", "khi",
+  "co", "duoc", "voi", "trong", "cho", "ve", "cac", "mot", "nhung",
+  "tai", "theo", "neu", "thi", "bao", "nhieu",
+]);
+const GENERIC_SINGLE_WORDS = new Set([
+  "xe", "đi", "bị", "lái", "độ", "mức", "loại",
+]);
+const GENERIC_SINGLE_WORDS_FOLDED = new Set([
+  "xe", "di", "bi", "lai", "do", "muc", "loai",
+]);
+
 function node(tag, text, className) {
   const elem = document.createElement(tag);
   if (text !== undefined && text !== null && text !== "") elem.textContent = text;
@@ -173,7 +190,7 @@ function tableForNormalized(tableView, rawRecord) {
 
     gridRows.forEach((rowCells, rIdx) => {
       const tr = node("tr");
-      rowCells.forEach((cellData, cIdx) => {
+      rowCells.forEach(cellData => {
         const slotKey = `${cellData.row}:${cellData.column}`;
         if (coveredSlots.has(slotKey)) return;
         const isHeader = rIdx < headerRowCount || cellData.is_header;
@@ -200,7 +217,6 @@ function tableForNormalized(tableView, rawRecord) {
     return wrap;
   }
 
-  // Fallback to raw cells grid
   const cells = rawRecord?.cells || [];
   if (!cells.length) return wrap;
   const groups = new Map();
@@ -386,7 +402,9 @@ function drawDetail(target, envelope, hit) {
   const sources = sourcesFor(detail);
   section(target, "Nguồn và vị trí", place => {
     textBlock(place, [lawTitles[law], citation || law].filter(Boolean).join(" · "));
-    copyCitation(place, citation || law);
+    const actionBar = node("div", null, "action-row");
+    copyCitation(actionBar, citation || law);
+    place.append(actionBar);
     const links = envelope.source_links || [];
     if (!links.length) textBlock(place, "Chưa có liên kết vị trí nguồn cho mục này.");
     appendProofLinks(place, links.filter(link => !link.use.startsWith("dependency:")));
@@ -395,11 +413,20 @@ function drawDetail(target, envelope, hit) {
   }, true);
 
   section(target, "Chi tiết kỹ thuật", place => {
-    textBlock(place, `Mã bản ghi: ${detail.record_id} · Loại: ${detail.record_type} · Nguồn: ${detail.source_id}`);
-    textBlock(place, `Trạng thái: experimental=${detail.experimental} · release_eligible=${detail.release_eligible} · applicability=${detail.applicability}`);
+    const badges = node("div", null, "tech-badges");
+    const techItems = [
+      "record_id: " + detail.record_id,
+      detail.record_type,
+      detail.source_id,
+      "experimental=" + detail.experimental,
+      "release_eligible=" + detail.release_eligible,
+      "applicability=" + detail.applicability,
+    ];
     if (hit && Number.isFinite(hit.score)) {
-      textBlock(place, "Điểm xếp hạng: " + hit.score.toFixed(4) + " (" + hit.score_type + ")");
+      techItems.push(`score=${hit.score.toFixed(4)} (${hit.score_type})`);
     }
+    for (const label of techItems) badges.append(node("span", label, "tech-badge"));
+    place.append(badges);
     place.append(node("pre", JSON.stringify(sources, null, 2)));
     const link = node("a", "Tải hồ sơ căn cứ JSON");
     link.download = detail.record_id + ".json";
@@ -423,7 +450,7 @@ function readRecord(recordId) {
 }
 
 function appendReader(parent, hit, label = "Đọc căn cứ") {
-  const open = node("button", label);
+  const open = node("button", label, "btn-reader");
   open.type = "button";
   open.setAttribute("aria-expanded", "false");
   const detail = node("div", null, "detail");
@@ -462,11 +489,28 @@ const answerTitles = {
   error: "Không thể hoàn tất tra cứu",
 };
 
+const statusBadgeLabels = {
+  answer: "Đối chiếu đầy đủ",
+  partial: "Một phần căn cứ",
+  related: "Đối chiếu trực tiếp",
+  empty: "Không khớp",
+  outside: "Ngoài phạm vi",
+  clarify: "Cần làm rõ điều kiện",
+  loading: "Đang xử lý",
+  timeout: "Hết thời gian",
+  unavailable: "Chưa sẵn sàng",
+  error: "Lỗi tra cứu",
+};
+
 function panel(kind, message) {
   const box = node("article", null, "card top-answer");
   box.dataset.kind = kind;
-  box.append(node("h3", answerTitles[kind]));
-  textBlock(box, message);
+  const bar = node("div", null, "answer-status-bar");
+  const heading = node("h3", answerTitles[kind], "answer-status-heading");
+  const badge = node("span", statusBadgeLabels[kind] || kind, "status-badge");
+  bar.append(heading, badge);
+  box.append(bar);
+  if (message) box.append(node("p", message, "answer-lead"));
   return box;
 }
 
@@ -514,6 +558,203 @@ function foldVi(value) {
     .replace(/đ/g, "d");
 }
 
+function hasViDiacritics(value) {
+  const s = String(value || "");
+  return /[\u0300-\u036f]/.test(s.normalize("NFD")) || /[đĐ]/.test(s);
+}
+
+function buildExactIndex(text) {
+  let normalized = "";
+  const origStart = [];
+  const origEnd = [];
+  const combiningRe = /^[\u0300-\u036f]$/;
+  for (let i = 0; i < text.length; ) {
+    const cp = text.codePointAt(i);
+    const charLen = cp > 0xffff ? 2 : 1;
+    const ch = text.slice(i, i + charLen);
+    if (combiningRe.test(ch) && origEnd.length > 0) {
+      const prevStart = origStart[origStart.length - 1];
+      const cluster = text.slice(prevStart, i + charLen).normalize("NFC").toLowerCase();
+      while (origStart.length > 0 && origStart[origStart.length - 1] === prevStart) {
+        origStart.pop();
+        origEnd.pop();
+        normalized = normalized.slice(0, -1);
+      }
+      for (let k = 0; k < cluster.length; k++) {
+        normalized += cluster[k];
+        origStart.push(prevStart);
+        origEnd.push(i + charLen);
+      }
+    } else {
+      const norm = ch.normalize("NFC").toLowerCase();
+      for (let k = 0; k < norm.length; k++) {
+        normalized += norm[k];
+        origStart.push(i);
+        origEnd.push(i + charLen);
+      }
+    }
+    i += charLen;
+  }
+  return {text: normalized, origStart, origEnd};
+}
+
+function buildFoldedIndex(text) {
+  let folded = "";
+  const origStart = [];
+  const origEnd = [];
+  for (let i = 0; i < text.length; ) {
+    const cp = text.codePointAt(i);
+    const charLen = cp > 0xffff ? 2 : 1;
+    const rawChar = text.slice(i, i + charLen);
+    const norm = rawChar
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[đĐ]/g, "d")
+      .toLowerCase();
+    if (norm.length === 0) {
+      if (origEnd.length > 0) origEnd[origEnd.length - 1] = i + charLen;
+    } else {
+      for (let k = 0; k < norm.length; k++) {
+        folded += norm[k];
+        origStart.push(i);
+        origEnd.push(i + charLen);
+      }
+    }
+    i += charLen;
+  }
+  return {text: folded, origStart, origEnd};
+}
+
+function extractHighlightTerms(query) {
+  const normalized = String(query || "").normalize("NFC").trim();
+  if (!normalized) return {exactMode: true, terms: []};
+  const exactMode = hasViDiacritics(normalized);
+  const edgePunctRe = /^[.,;:!?()[\]{}"'“”‘’/\\\-–—…]+|[.,;:!?()[\]{}"'“”‘’/\\\-–—…]+$/g;
+  const endBreakRe = /[.,;:!?()[\]{}"'“”‘’…]+$/;
+  const rawParts = normalized.split(/\s+/);
+  const runs = [];
+  let currentRun = [];
+
+  for (const part of rawParts) {
+    const endsBreak = endBreakRe.test(part);
+    const clean = part.replace(edgePunctRe, "");
+    const cleanLower = clean.toLowerCase();
+    const isStop = !clean || (exactMode ? VI_STOPWORDS.has(cleanLower) : VI_STOPWORDS_FOLDED.has(foldVi(clean)));
+    if (isStop) {
+      if (currentRun.length) {
+        runs.push(currentRun);
+        currentRun = [];
+      }
+      continue;
+    }
+    currentRun.push(clean);
+    if (endsBreak) {
+      runs.push(currentRun);
+      currentRun = [];
+    }
+  }
+  if (currentRun.length) runs.push(currentRun);
+
+  const termMap = new Map();
+  const isCodeOrNumber = token => /^[a-z]\.\d+[a-z0-9]*$/i.test(token) || /^\d{2,}$/.test(token);
+  const normalizeTerm = value => exactMode ? value.normalize("NFC").toLowerCase() : foldVi(value);
+
+  for (const run of runs) {
+    for (let n = Math.min(3, run.length); n >= 2; n--) {
+      for (let i = 0; i <= run.length - n; i++) {
+        const phrase = normalizeTerm(run.slice(i, i + n).join(" ").replace(/\s+/g, " "));
+        if (phrase.length >= 3) termMap.set(phrase, true);
+      }
+    }
+    for (const token of run) {
+      const term = normalizeTerm(token);
+      const isCode = isCodeOrNumber(token);
+      const isGeneric = exactMode
+        ? GENERIC_SINGLE_WORDS.has(term)
+        : GENERIC_SINGLE_WORDS_FOLDED.has(term);
+      if (isCode || (!isGeneric && term.length >= 2)) {
+        if (!termMap.has(term)) termMap.set(term, false);
+      }
+    }
+  }
+
+  const terms = [...termMap.entries()]
+    .map(([term, isPhrase]) => ({term, isPhrase}))
+    .sort((a, b) => (b.isPhrase ? 1 : 0) - (a.isPhrase ? 1 : 0) || b.term.length - a.term.length || a.term.localeCompare(b.term))
+    .slice(0, 64);
+
+  return {exactMode, terms};
+}
+
+function renderHighlightedSnippet(text, query) {
+  const frag = document.createDocumentFragment();
+  const raw = String(text || "");
+  if (!raw) return frag;
+  const {exactMode, terms} = extractHighlightTerms(query);
+  if (!terms.length) {
+    frag.append(document.createTextNode(raw));
+    return frag;
+  }
+
+  const {text: haystack, origStart, origEnd} = exactMode ? buildExactIndex(raw) : buildFoldedIndex(raw);
+  const isWordChar = ch => /[a-z0-9]/.test(foldVi(ch));
+  const candidates = [];
+
+  for (const {term, isPhrase} of terms) {
+    let from = 0;
+    while (from <= haystack.length - term.length) {
+      const idx = haystack.indexOf(term, from);
+      if (idx === -1) break;
+      const endIdx = idx + term.length;
+      const leftOk = idx === 0 || !isWordChar(haystack[idx - 1]);
+      const rightOk = endIdx === haystack.length || !isWordChar(haystack[endIdx]);
+      if (leftOk && rightOk) {
+        candidates.push({
+          start: origStart[idx],
+          end: origEnd[endIdx - 1],
+          isPhrase,
+          weight: term.length,
+        });
+      }
+      from = idx + 1;
+    }
+  }
+
+  if (!candidates.length) {
+    frag.append(document.createTextNode(raw));
+    return frag;
+  }
+
+  candidates.sort((a, b) =>
+    (b.isPhrase ? 1 : 0) - (a.isPhrase ? 1 : 0) ||
+    b.weight - a.weight ||
+    (b.end - b.start) - (a.end - a.start) ||
+    a.start - b.start
+  );
+  const accepted = [];
+  for (const cand of candidates) {
+    const overlaps = accepted.some(sel => !(cand.end <= sel.start || cand.start >= sel.end));
+    if (!overlaps) accepted.push(cand);
+  }
+  accepted.sort((a, b) => a.start - b.start);
+
+  let cursor = 0;
+  for (const span of accepted) {
+    if (span.start > cursor) {
+      frag.append(document.createTextNode(raw.slice(cursor, span.start)));
+    }
+    const mark = document.createElement("mark");
+    mark.className = "hl-match";
+    mark.append(document.createTextNode(raw.slice(span.start, span.end)));
+    frag.append(mark);
+    cursor = span.end;
+  }
+  if (cursor < raw.length) {
+    frag.append(document.createTextNode(raw.slice(cursor)));
+  }
+  return frag;
+}
+
 function snippetText(rawText, maxLen = 280) {
   const clean = String(rawText || "").replace(/\s+/g, " ").trim();
   if (!clean || clean.length <= maxLen) return clean;
@@ -547,9 +788,13 @@ function answerFor(data) {
   }
   const box = panel(kinds[status] || "related", message);
   if (data.answer_enrichment) {
-    textBlock(box, "Thẻ trả lời có thể lấy thêm căn cứ bằng truy hồi từng vế hoặc dẫn chiếu trong nguồn. Danh sách xếp hạng bên dưới vẫn là kết quả gốc của chế độ; căn cứ ngoài Top-K được ghi riêng.");
+    box.append(node(
+      "p",
+      "Thẻ trả lời có thể lấy thêm căn cứ bằng truy hồi từng vế hoặc dẫn chiếu trong nguồn. Danh sách xếp hạng bên dưới vẫn là kết quả gốc của chế độ; căn cứ ngoài Top-K được ghi riêng.",
+      "muted"
+    ));
   }
-  if (hasExcerpts) textBlock(box, "Trích đoạn đề xuất · Chờ rà soát");
+  if (hasExcerpts) box.append(node("p", "Trích đoạn đề xuất · Chờ rà soát", "answer-section-label"));
   for (const item of answer?.excerpts || []) {
     const place = node("section", null, "answer-body");
     const origin = item.rank ? "Hạng " + item.rank : "Bổ sung ngoài Top-" + data.top_k;
@@ -564,8 +809,12 @@ function answerFor(data) {
       renderSignImages(place, matchedHit.linked_images);
     }
     appendProofLinks(place, item.sources || [item.source]);
-    copyCitation(place, item.citation_path);
-    appendReader(place, matchedHit);
+    const actionBar = node("div", null, "action-row");
+    copyCitation(actionBar, item.citation_path);
+    appendReader(actionBar, matchedHit);
+    place.append(actionBar);
+    const readerDetail = actionBar.querySelector(".detail");
+    if (readerDetail) place.append(readerDetail);
     box.append(place);
   }
   const topHit = data.results?.[0];
@@ -580,8 +829,11 @@ function answerFor(data) {
       const matched = signCodesMatchQuery(codes, data.query);
       if (!matched.length) return;
       box.dataset.kind = "answer";
-      box.querySelector("h3").textContent = answerTitles.answer;
-      const msgElem = box.querySelector("h3 + p");
+      const h3 = box.querySelector("h3");
+      if (h3) h3.textContent = answerTitles.answer;
+      const badge = box.querySelector(".status-badge");
+      if (badge) badge.textContent = statusBadgeLabels.answer;
+      const msgElem = box.querySelector(".answer-lead");
       if (msgElem) msgElem.textContent = "Đã đối chiếu trực tiếp quy chuẩn biển báo theo mã được hỏi.";
       const place = node("section", null, "answer-body");
       place.append(
@@ -591,8 +843,12 @@ function answerFor(data) {
       );
       renderSignImages(place, detail.linked_images?.length ? detail.linked_images : (topHit.linked_images || []));
       if (envelope.source_links?.length) appendProofLinks(place, envelope.source_links);
-      copyCitation(place, topHit.citation_path);
-      appendReader(place, topHit);
+      const actionBar = node("div", null, "action-row");
+      copyCitation(actionBar, topHit.citation_path);
+      appendReader(actionBar, topHit);
+      place.append(actionBar);
+      const readerDetail = actionBar.querySelector(".detail");
+      if (readerDetail) place.append(readerDetail);
       signSlot.replaceChildren(place);
     }).catch(() => {});
   }
@@ -604,25 +860,37 @@ function renderResults(data, request, rendered, elapsed) {
   const title = node("div", null, "results-heading");
   title.append(node("h2", "Kết quả tra cứu"), node("p", "“" + request.query + "”"));
   const scope = [request.law || "Tất cả văn bản", request.recordType || "Tất cả loại bản ghi"].join(" · ");
-  title.append(node("small", labels[data.evidence_rerank ? "reserve" : data.executed_mode] +
-    " · " + scope + " · " + data.results.length + "/" + request.count +
-    " kết quả · Phản hồi " + formatTime(elapsed) + " · Truy vấn " + formatTime(data.search_ms)));
+  const metaBar = node("div", null, "results-meta-bar");
+  metaBar.append(
+    node("span", labels[data.evidence_rerank ? "reserve" : data.executed_mode], "meta-pill"),
+    node("span", scope, "meta-pill"),
+    node("span", `${data.results.length}/${request.count} kết quả`, "meta-pill"),
+    node("span", `Phản hồi ${formatTime(elapsed)} · Truy vấn ${formatTime(data.search_ms)}`, "meta-pill")
+  );
+  title.append(metaBar);
   rendered.replaceChildren(title, answerFor(data));
   if (!data.results.length) return;
-  rendered.append(node("h2", "Danh sách theo thứ hạng", "results-heading"));
-  for (const hit of data.results) rendered.append(rankedCard(hit));
+  const listHeading = node("div", null, "results-heading");
+  listHeading.append(node("h2", "Danh sách theo thứ hạng"));
+  rendered.append(listHeading);
+  for (const hit of data.results) rendered.append(rankedCard(hit, request.query));
 }
 
-function rankedCard(hit) {
+function rankedCard(hit, query = "") {
   const card = node("article", null, "card result");
   card.dataset.recordId = hit.record_id;
   const heading = node("div", null, "result-heading");
-  heading.append(node("span", "Hạng " + hit.rank, "rank"));
-  if (hit.record_type) heading.append(node("span", hit.record_type, "type-pill"));
+  const rankBadge = node("span", "Hạng " + hit.rank, "rank");
+  if (hit.rank <= 3) rankBadge.dataset.top = "true";
+  heading.append(rankBadge);
+  heading.append(node("p", hit.citation_path, "citation-title"));
+
+  const badges = node("div", null, "result-badges");
+  if (hit.record_type) badges.append(node("span", hit.record_type, "type-pill"));
   if (hit.has_temporal_split || hit.snapshot_warning_flag) {
-    heading.append(node("span", "Cảnh báo thời kỳ · Mẫu 02 (2026-01-01)", "warn-pill"));
+    badges.append(node("span", "Cảnh báo thời kỳ · Mẫu 02 (2026-01-01)", "warn-pill"));
   }
-  heading.append(node("p", hit.citation_path));
+  if (badges.childNodes.length) heading.append(badges);
   card.append(heading);
 
   if (hit.linked_images?.length) {
@@ -643,8 +911,13 @@ function rankedCard(hit) {
     const detail = envelope.dataset_response || {};
     const rawText = detail.text_original || detail.record?.text_original || detail.record?.source_original || "";
     const snippet = snippetText(rawText, 280);
-    if (snippet) previewBox.replaceChildren(node("p", snippet));
-    else previewBox.replaceChildren();
+    if (snippet) {
+      const p = node("p");
+      p.append(renderHighlightedSnippet(snippet, query));
+      previewBox.replaceChildren(p);
+    } else {
+      previewBox.replaceChildren();
+    }
   }).catch(() => {
     previewBox.replaceChildren();
   });
@@ -669,6 +942,64 @@ function rankedCard(hit) {
   return card;
 }
 
+function loadingPhaseText(mode, reserve, elapsedSec) {
+  const secStr = elapsedSec.toFixed(1) + "s";
+  if (mode === "hybrid_rerank" || mode === "reserve") {
+    if (elapsedSec < 0.7) {
+      return `Đang truy hồi song song BM25 & Dense BGE-M3... ${secStr}`;
+    }
+    return (reserve || mode === "reserve")
+      ? `Đang chấm lại & mở rộng đối chiếu căn cứ bằng Cross-Encoder... ${secStr}`
+      : `Đang chấm lại bằng Cross-Encoder... ${secStr}`;
+  }
+  if (mode === "dense") return `Đang mã hóa ngữ nghĩa BGE-M3 & tìm kiếm vector... ${secStr}`;
+  if (mode === "hybrid") return `Đang kết hợp BM25 & Dense bằng RRF... ${secStr}`;
+  return `Đang tra cứu chỉ mục từ khóa BM25... ${secStr}`;
+}
+
+function renderLoadingPanel(container, query, mode, reserve) {
+  const box = node("article", null, "card top-answer loading-panel");
+  box.dataset.kind = "loading";
+
+  const header = node("div", null, "loading-header");
+  const titleWrap = node("div", null, "loading-title-wrap");
+  titleWrap.append(
+    node("span", null, "spinner-ring"),
+    node("h3", "Đang tra cứu · " + (labels[reserve ? "reserve" : mode] || mode), "answer-status-heading")
+  );
+  titleWrap.firstChild.setAttribute("aria-hidden", "true");
+  const timerPill = node("span", "0.0s", "live-timer-pill");
+  header.append(titleWrap, timerPill);
+
+  const qLine = node("p", "“" + query + "”", "loading-query");
+  const track = node("div", null, "loading-progress-track");
+  const bar = node("div", null, "loading-progress-bar");
+  track.append(bar);
+  const phaseLine = node("p", loadingPhaseText(mode, reserve, 0), "loading-phase");
+  phaseLine.setAttribute("role", "status");
+
+  box.append(header, qLine, track, phaseLine);
+
+  const skel1 = node("div", null, "skeleton-card");
+  skel1.setAttribute("aria-hidden", "true");
+  skel1.append(node("div", null, "skeleton-line short"), node("div", null, "skeleton-line medium"), node("div", null, "skeleton-line"));
+
+  const skel2 = node("div", null, "skeleton-card");
+  skel2.setAttribute("aria-hidden", "true");
+  skel2.append(node("div", null, "skeleton-line short"), node("div", null, "skeleton-line medium"));
+
+  container.replaceChildren(box, skel1, skel2);
+
+  const startedAt = performance.now();
+  const timerId = setInterval(() => {
+    const elapsedSec = (performance.now() - startedAt) / 1000;
+    timerPill.textContent = elapsedSec.toFixed(1) + "s";
+    phaseLine.textContent = loadingPhaseText(mode, reserve, elapsedSec);
+  }, 100);
+
+  return () => clearInterval(timerId);
+}
+
 const getMode = () => form.querySelector("input[name=mode]:checked").value;
 form.addEventListener("change", () => {
   rankingOption.disabled = getMode() !== "hybrid_rerank" || modeStatus.hybrid_rerank?.phase !== "ready";
@@ -689,6 +1020,15 @@ const sendSearch = (request, mode, reserve = request.reserve) => call("/api/sear
 let searchGeneration = 0;
 let pendingSearch;
 let runningSearch = false;
+let stopActiveLoading = null;
+
+function clearActiveLoading() {
+  if (stopActiveLoading) {
+    stopActiveLoading();
+    stopActiveLoading = null;
+  }
+}
+
 async function searchLoop() {
   runningSearch = true;
   while (pendingSearch) {
@@ -697,14 +1037,17 @@ async function searchLoop() {
     const start = performance.now();
     try {
       if (modeStatus[request.mode]?.phase !== "ready") {
+        clearActiveLoading();
         if (request.id === searchGeneration) {
           results.replaceChildren(panel("unavailable", modeStatus[request.mode]?.message || "Backend đang nạp."));
         }
         continue;
       }
       const data = await sendSearch(request, request.mode);
+      clearActiveLoading();
       if (request.id === searchGeneration) renderResults(data, request, results, performance.now() - start);
     } catch (error) {
+      clearActiveLoading();
       if (request.id === searchGeneration) results.replaceChildren(panel(errorKind(error), error.message));
     }
   }
@@ -718,18 +1061,35 @@ form.addEventListener("submit", event => {
   const query = queryBox.value.trim();
   if (!query) { setNotice("Hãy nhập câu hỏi."); return; }
   setNotice("");
+  const mode = getMode();
+  const reserve = mode === "hybrid_rerank" && rankingOption.checked;
   pendingSearch = {
     id: ++searchGeneration,
     query,
-    mode: getMode(),
+    mode,
     count: Number(topK.value),
-    reserve: getMode() === "hybrid_rerank" && rankingOption.checked,
+    reserve,
     law: activeScope(),
     recordType: activeType(),
   };
-  results.replaceChildren(panel("loading", "“" + query + "”"));
+  clearActiveLoading();
+  stopActiveLoading = renderLoadingPanel(results, query, mode, reserve);
   results.setAttribute("aria-busy", "true");
   if (!runningSearch) void searchLoop();
+});
+
+queryBox.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+compareQuery.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    compareForm.requestSubmit();
+  }
 });
 
 for (const button of document.querySelectorAll("[data-query]")) {
@@ -784,10 +1144,16 @@ compareForm.addEventListener("submit", async event => {
   if (compareOption.checked) modes.push("reserve");
   const grid = node("div", null, "compare-grid");
   const intro = node("div", null, "results-heading");
+  const metaBar = node("div", null, "results-meta-bar");
+  metaBar.append(
+    node("span", request.law || "Tất cả văn bản", "meta-pill"),
+    node("span", request.recordType || "Tất cả loại", "meta-pill"),
+    node("span", "Top-" + request.count, "meta-pill")
+  );
   intro.append(
     node("h2", "Kết quả so sánh"),
     node("p", "“" + query + "”"),
-    node("small", (request.law || "Tất cả văn bản") + " · " + (request.recordType || "Tất cả loại") + " · Top-" + request.count)
+    metaBar
   );
   comparison.replaceChildren(intro, grid);
   const cards = modes.map(mode => {
@@ -807,10 +1173,19 @@ compareForm.addEventListener("submit", async event => {
       textBlock(card, modeStatus[backend]?.message);
       continue;
     }
-    state.textContent = "Đang tra cứu…";
     const start = performance.now();
+    state.dataset.phase = "loading";
+    state.textContent = loadingPhaseText(mode, mode === "reserve", 0);
+    const compareTimer = setInterval(() => {
+      if (id !== comparisonGeneration) {
+        clearInterval(compareTimer);
+        return;
+      }
+      state.textContent = loadingPhaseText(mode, mode === "reserve", (performance.now() - start) / 1000);
+    }, 100);
     try {
       const data = await sendSearch(request, backend, mode === "reserve");
+      clearInterval(compareTimer);
       if (id !== comparisonGeneration) return;
       const elapsed = performance.now() - start;
       state.dataset.phase = "done";
@@ -821,10 +1196,11 @@ compareForm.addEventListener("submit", async event => {
       card.append(answerFor(data));
       if (data.results.length) {
         section(card, "Xem thứ hạng từ API", place => {
-          for (const hit of data.results) place.append(rankedCard(hit));
+          for (const hit of data.results) place.append(rankedCard(hit, query));
         });
       }
     } catch (error) {
+      clearInterval(compareTimer);
       if (id !== comparisonGeneration) return;
       state.dataset.phase = errorKind(error) === "timeout" ? "timeout" : errorKind(error) === "unavailable" ? "unavailable" : "error";
       state.textContent = answerTitles[errorKind(error)] + " · " + error.message;
