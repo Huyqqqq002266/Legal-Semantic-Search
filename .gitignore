@@ -229,3 +229,9 @@ qdrant_db/
 /demo_v9/repo/staging/project2-structured-candidate-001/bundle/
 /demo_v9/repo/staging/project2-structured-candidate-001/.prepare-v9-*/
 /.model-cache-v9/
+
+# v10 external archives, models and preparation output
+/artifacts/v10/
+/artifacts/evaluation/
+/.model-cache-v10/
+/demo_v10/bundle/

@@ -1,0 +1,90 @@
+{
+  "checked_at": "2026-12-16T19:59:59.673275+07:00",
+  "baseline_id": "8529",
+  "demo_build": "project2-structured-candidate.1",
+  "dataset_version": "vtls-project2-structured.v9-candidate.1",
+  "index_version": "vtls-bm25s-project2-structured.v1",
+  "snapshot": "2025-01-01",
+  "targets": 2374,
+  "worker_modes": {
+    "bm25": {
+      "phase": "ready",
+      "load_ms": 246000.16320002032
+    },
+    "dense": {
+      "phase": "ready",
+      "load_ms": 32771.835699968506
+    },
+    "hybrid": {
+      "phase": "ready",
+      "load_ms": 32771.83949999744
+    },
+    "hybrid_rerank": {
+      "phase": "ready",
+      "load_ms": 21563.847099954728
+    }
+  },
+  "worker_pids": {
+    "bm25": 12340,
+    "model": 27228
+  },
+  "search_checks": {
+    "bm25": {
+      "http_status": 200,
+      "roundtrip_ms": 1204.15,
+      "retrieval_ms": 0,
+      "top1_record_id": "rv_1806774c33d94dd40af211f58cf2e66661ef36c24b01399510a5f74efb5509cf",
+      "top1_law_id": "51/2024/TT-BGTVT"
+    },
+    "dense": {
+      "http_status": 200,
+      "roundtrip_ms": 223.43,
+      "retrieval_ms": 0,
+      "top1_record_id": "c_8a2788364b1c3aec01d68f1fc316ab3a00a4ba0aafad5cf1dba97fd9c205f347",
+      "top1_law_id": "168/2024/NĐ-CP"
+    },
+    "hybrid": {
+      "http_status": 200,
+      "roundtrip_ms": 260.76,
+      "retrieval_ms": 0,
+      "top1_record_id": "c_8a2788364b1c3aec01d68f1fc316ab3a00a4ba0aafad5cf1dba97fd9c205f347",
+      "top1_law_id": "168/2024/NĐ-CP"
+    },
+    "hybrid_rerank": {
+      "http_status": 200,
+      "roundtrip_ms": 13424.44,
+      "retrieval_ms": 0,
+      "top1_record_id": "c_8a2788364b1c3aec01d68f1fc316ab3a00a4ba0aafad5cf1dba97fd9c205f347",
+      "top1_law_id": "168/2024/NĐ-CP"
+    }
+  },
+  "experimental_profiles": {
+    "reserve_dense": {
+      "status": 200,
+      "ms": 14269.79
+    },
+    "evidence_rerank": {
+      "status": 200,
+      "ms": 13984.97
+    }
+  },
+  "detail_checks": {
+    "sample_rid": "rv_1806774c33d94dd40af211f58cf2e66661ef36c24b01399510a5f74efb5509cf",
+    "record": 200,
+    "source_html": 200,
+    "original": 200,
+    "original_bytes": 3100255
+  },
+  "guard_422": {
+    "empty_query": 422,
+    "invalid_law": 422
+  },
+  "tc11_hard_timeout_30s": {
+    "passed": true,
+    "timeout_status": 504,
+    "timeout_ms": 30043.01,
+    "victim_pid": 23784,
+    "recovery_status": 200,
+    "recovery_pid": 30556
+  }
+}
