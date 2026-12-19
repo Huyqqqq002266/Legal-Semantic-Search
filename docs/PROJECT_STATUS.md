@@ -1,4 +1,4 @@
-# Project 2 — Trạng thái bàn giao 18/12/2026
+# Project 2 — Trạng thái bàn giao 19/12/2026
 
 Demo v10-candidate.3 là bản chính: 2.824 bản ghi, 7 nguồn, snapshot 01/01/2025, đủ BM25/Dense/Hybrid/Reranker. Người dùng chấp nhận mốc demo để hoàn thiện bàn giao; trạng thái nguồn và nhãn không đổi.
 
@@ -24,3 +24,7 @@ Có thể bàn giao demo học thuật với các giới hạn công khai. Chưa
 Dữ liệu/model và bàn giao riêng tư nằm trên Drive; repo công khai chứa mã, hướng dẫn và liên kết. Các file Word v1.1 được giữ làm thiết kế gốc; phụ lục triển khai hiện hành trên Drive và docs/IMPLEMENTATION_V10.md giải thích phần đã triển khai.
 
 Mở bản chính: Mo_Demo.cmd (8531). Quay lại baseline: Mo_Demo_V9.cmd (8530), cần đúng artifact v9. Không reset worktree có thay đổi cá nhân.
+
+## Đồng bộ ngày 19/12/2026
+
+Đã đối chiếu toàn bộ các nhánh. Hai prototype cũ còn nhánh riêng được ghi nhận lịch sử và lưu trong docs/archive/prototypes, không đè mã/data lên v10. Xem docs/BRANCH_INTEGRATION.md. README chính được rút gọn; hướng dẫn cài đặt đầy đủ chuyển sang docs/RUNNING_DEMO.md. Không có phép đo chất lượng mới và không đổi corpus, model, nhãn hoặc giao diện.
