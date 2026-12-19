@@ -1,0 +1,10 @@
+{
+  "zip_name": "vtls-bm25s-subset-v2-001.zip",
+  "zip_sha256": "00e966c92a655f6405a64f4cb352eef89252508ecb75e1bd6bce6f66a63538cb",
+  "index_version": "vtls-bm25s-subset.v2",
+  "index_manifest_sha256": "58c05ef0f6c2bb39d4a6af8d62d5520843c028e538a0b5d8abeb2ce5d3589c5f",
+  "dataset_version": "vtls-subset-experimental.v6-candidate.1",
+  "dataset_manifest_sha256": "47b23b4f8742a308f32b4c1efd0d7749a81a8aae792459b95e7035490802bdfc",
+  "snapshot_date": "2025-01-01",
+  "target_count": 139
+}
