@@ -36,18 +36,24 @@ def driver_age(q):
     )
 
 
-def dat_requirements(q):
-    q = fold(q)
-    if not re.search(r"\bdat\b|thuc hanh lai xe tren duong", q):
+def dat_requirements(query):
+    """Require a practice context. Preserve 'đạt' until DAT is disambiguated."""
+    import unicodedata
+    raw = unicodedata.normalize("NFC",query).casefold()
+    q = fold(query)
+    explicit = re.search(r"\bdat\b(?!\s+(?:bao nhieu (?:diem|cau)|may diem|diem|yeu cau|toi thieu|duoc|bai|phan|ket qua))",raw)
+    practice = re.search(r"thuc hanh|tap lai|chay|quang duong|\bkm\b|gio dat|hoc .*gio|thiet bi|giam sat",q)
+    if not ((explicit and practice) or (re.search(r"thuc hanh lai xe tren duong",q)
+                  and not re.search(r"sat hach|bai thi|diem dat",q))):
         return []
-    result = []
-    if re.search(r"\bkm\b|so (?:cay so|kilomet)|quang duong", q):
-        result.append("Số km thực hành DAT theo từng hạng được hỏi")
-    if re.search(r"so gio|thoi (?:gian|luong)|bao nhieu gio", q):
-        result.append("Số giờ thực hành DAT theo từng hạng được hỏi")
-    if re.search(r"phien|buoi", q):
-        result.append("Thời lượng và điều kiện công nhận mỗi phiên DAT")
-    return result
+    needs = []
+    if re.search(r"\bkm\b|cay so|kilomet|quang duong",q):
+        needs.append("Số km thực hành DAT theo từng hạng được hỏi")
+    if re.search(r"\bgio\b|thoi (gian|luong) (?:hoc|thuc hanh|dat|tap lai)",q):
+        needs.append("Số giờ thực hành DAT theo từng hạng được hỏi")
+    if re.search(r"\b(phien|buoi)\b",q):
+        needs.append("Thời lượng và điều kiện công nhận mỗi phiên DAT")
+    return needs
 
 
 def learning_format(q):

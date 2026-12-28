@@ -1,5 +1,21 @@
 # Drive — tài liệu hiện hành
 
+## Simple 8536
+
+Chờ bổ sung URL và cấp quyền cho các gói sau. Các liên kết tài liệu lịch sử bên dưới chưa xác nhận có chứa bộ này.
+
+| Mục | Dùng cho | URL |
+|---|---|---|
+| vtls-bundle-v10-004.zip | Corpus và BM25 | Chờ cấp |
+| vtls-dense-v10-004.zip | Dense | Chờ cấp |
+| vtls-evaluation-dev54-v105.zip | Dashboard và replay 8534, hạn chế truy cập | Chờ cấp |
+| v10-final-acceptance-review.zip | Tái lập 8536 khi cần, hạn chế truy cập | Chờ cấp |
+
+Xem [cách cài](RUNNING_DEMO.md), [SHA-256 ba gói](../config/v105-packages.json) và [hash gói nghiệm thu](evaluation/v105-final/README.md). Mã lấy từ Git. Model chuẩn bị theo revision qua script.
+
+## Tài liệu nhóm
+
+
 | Nội dung | Liên kết |
 | --- | --- |
 | Tổng quan | [Mở](https://docs.google.com/document/d/1ortLo1PkcGKMuYs3LJdELTFN_cCLqldu8QxHCsettp0/edit) |

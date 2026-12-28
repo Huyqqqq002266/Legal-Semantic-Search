@@ -5,8 +5,6 @@ const queryBox = document.querySelector("#query");
 const results = document.querySelector("#results");
 const notice = document.querySelector("#search-notice");
 const topK = document.querySelector("#top-k");
-const rankingOption = document.querySelector("#evidence-rerank");
-const compareOption = document.querySelector("#compare-evidence-rerank");
 const lawFilter = document.querySelector("#law-filter");
 const recordTypeFilter = document.querySelector("#record-type-filter");
 const comparison = document.querySelector("#comparison");
@@ -24,23 +22,11 @@ const phases = {ready: "Sẵn sàng", loading: "Đang nạp…", disabled: "Chư
 const formatTime = ms => ms < 1000 ? ms.toFixed(1) + " ms" : (ms / 1000).toFixed(2) + " s";
 const lawTitles = {};
 let modeStatus = {};
+let proofClusterSeq = 0;
 
-const VI_STOPWORDS = new Set([
-  "là", "của", "và", "bị", "ra", "sao", "thế", "nào", "như", "khi",
-  "có", "được", "với", "trong", "cho", "về", "các", "một", "những",
-  "tại", "theo", "nếu", "thì", "bao", "nhiêu", "mấy",
-]);
-const VI_STOPWORDS_FOLDED = new Set([
-  "la", "cua", "va", "bi", "ra", "sao", "the", "nao", "nhu", "khi",
-  "co", "duoc", "voi", "trong", "cho", "ve", "cac", "mot", "nhung",
-  "tai", "theo", "neu", "thi", "bao", "nhieu",
-]);
-const GENERIC_SINGLE_WORDS = new Set([
-  "xe", "đi", "bị", "lái", "độ", "mức", "loại",
-]);
-const GENERIC_SINGLE_WORDS_FOLDED = new Set([
-  "xe", "di", "bi", "lai", "do", "muc", "loai",
-]);
+function normalizeCompareText(value) {
+  return String(value || "").normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+}
 
 function node(tag, text, className) {
   const elem = document.createElement(tag);
@@ -99,8 +85,6 @@ async function refreshStatus() {
     elem.title = entry.message || "";
   }
   ensureSelectedMode();
-  rankingOption.disabled = getMode() !== "hybrid_rerank" || modeStatus.hybrid_rerank.phase !== "ready";
-  compareOption.disabled = modeStatus.hybrid_rerank.phase !== "ready";
   return data;
 }
 
@@ -309,7 +293,7 @@ function renderTableDetail(parent, detail) {
   }
 }
 
-function renderAnnexDetail(parent, detail) {
+function renderAnnexDetail(parent, detail, skipBody = false) {
   const annexView = detail.annex_view || {};
   const record = detail.record || {};
   const meta = node("div", null, "annex-meta");
@@ -321,7 +305,93 @@ function renderAnnexDetail(parent, detail) {
   if (parts.length) meta.append(node("strong", parts.join(" · ")));
   if (annexView.title || record.title) textBlock(meta, annexView.title || record.title);
   parent.append(meta);
-  textBlock(parent, detail.text_original || record.text_original);
+  if (!skipBody) textBlock(parent, detail.text_original || record.text_original);
+}
+
+function sameLocator(a, b) {
+  if (!a || !b) return false;
+  const keys = ["format", "page_start", "page_end", "page", "xpath", "paragraph_index", "cell_id", "part"];
+  return keys.every(key => (a[key] ?? null) === (b[key] ?? null));
+}
+
+function proofOrigin(entry) {
+  return entry?.original_locator || entry || {};
+}
+
+function enrichSourceLinks(envelope) {
+  const links = envelope?.source_links || [];
+  const detail = envelope?.dataset_response || {};
+  const proofs = detail.source_proofs || [];
+  const record = detail.record || {};
+  const cellProofs = [];
+  if (detail.record_type === "table-retrieval.v1") {
+    for (const cell of record.cells || []) {
+      for (const sl of cell.source_slices || []) {
+        cellProofs.push({
+          cell_id: cell.cell_id,
+          page: sl.locator?.page_start ?? sl.locator?.page ?? cell.page ?? null,
+          quote: sl.quote || "",
+        });
+      }
+    }
+  }
+  return links.map((link, idx) => {
+    const direct = proofOrigin(proofs[idx]);
+    let quote = link.quote || link.text || "";
+    if (!quote) {
+      if (
+        direct &&
+        (direct.use || "target") === (link.use || "target") &&
+        (!link.locator || !direct.locator || sameLocator(direct.locator, link.locator))
+      ) {
+        quote = direct.quote || "";
+      } else {
+        const matched = proofs.find(p => {
+          const orig = proofOrigin(p);
+          return (orig.use || "target") === (link.use || "target") && sameLocator(orig.locator, link.locator);
+        });
+        if (matched) {
+          quote = proofOrigin(matched).quote || "";
+        } else if (link.use === "table_cell" && link.locator?.cell_id) {
+          const page = link.locator.page_start ?? link.locator.page ?? null;
+          const cellMatches = cellProofs.filter(
+            cp => cp.cell_id === link.locator.cell_id && (page === null || cp.page === null || cp.page === page)
+          );
+          if (cellMatches.length) quote = cellMatches.map(cp => cp.quote).filter(Boolean).join(" ");
+        }
+      }
+    }
+    return {...link, quote};
+  });
+}
+
+function isFullTextShownOutside(target, primaryText) {
+  const norm = normalizeCompareText(primaryText);
+  if (!norm) return false;
+  const resultCard = target.closest(".result");
+  const preview = resultCard?.querySelector(".evidence-preview");
+  if (preview && preview.dataset.fullTextShown === "true" && normalizeCompareText(preview.textContent) === norm) {
+    return true;
+  }
+  const answerBody = target.closest(".answer-body");
+  const quoteEl = answerBody?.querySelector("blockquote");
+  if (quoteEl && normalizeCompareText(quoteEl.textContent) === norm) {
+    return true;
+  }
+  return false;
+}
+
+function contextRoleMeta(ctx, idx) {
+  const role = String(ctx?.context_role || "").toLowerCase();
+  const field = String(ctx?.field_name || "").toLowerCase();
+  const text = String(ctx?.text_original || ctx?.title || "").trim();
+  if (role === "heading" || field === "title") return "Tiêu đề Điều";
+  if (role === "lead_in") return "Đầu Khoản";
+  if (role === "supplementary_reference") return "Ngữ cảnh bổ sung";
+  if (!role && !field && /^(?:Phụ\s+lục|Chương|Phần|Mục)\b/i.test(text)) return "Phụ lục / Mục";
+  if (!role && (ctx?.context_order === 0 || idx === 0)) return "Tiêu đề Điều";
+  if (!role && (ctx?.context_order === 1 || idx === 1)) return "Đầu Khoản";
+  return "Ngữ cảnh";
 }
 
 function sourcesFor(detail) {
@@ -359,57 +429,98 @@ function drawDetail(target, envelope, hit) {
 
   renderTemporalWarning(target, detail);
 
-  target.append(node("h4", "Nguyên văn"));
+  const primaryText = detail.text_original || record.text_original || record.source_original ||
+    record.source_record?.text_original || "";
+  const skipVerbatim = !["qcvn-sign-entry.v1", "table-retrieval.v1"].includes(detail.record_type) &&
+    isFullTextShownOutside(target, primaryText);
+
   if (detail.record_type === "qcvn-sign-entry.v1") {
+    target.append(node("h4", "Nguyên văn"));
     renderSignCard(target, detail);
   } else if (detail.record_type === "table-retrieval.v1") {
+    target.append(node("h4", "Nguyên văn"));
     renderTableDetail(target, detail);
   } else if (detail.record_type === "annex-structured-rule.v1") {
-    renderAnnexDetail(target, detail);
-  } else {
-    textBlock(
-      target,
-      detail.text_original || record.text_original || record.source_original || record.source_record?.text_original
-    );
+    target.append(node("h4", skipVerbatim ? "Thông tin phụ lục" : "Nguyên văn"));
+    renderAnnexDetail(target, detail, skipVerbatim);
+  } else if (!skipVerbatim && primaryText) {
+    target.append(node("h4", "Nguyên văn"));
+    textBlock(target, primaryText);
   }
 
-  section(target, "Ngữ cảnh từ nguồn", place => {
-    const contexts = detail.contexts?.length ? detail.contexts : (record.contexts || []);
-    if (!contexts.length) {
-      textBlock(
-        place,
-        record.context_text || record.source_record?.context_text || "Không có mục ngữ cảnh riêng."
-      );
+  const contexts = detail.contexts?.length ? detail.contexts : (record.contexts || []);
+  const fallbackContext = record.context_text || record.source_record?.context_text || "";
+  const seenShownTexts = new Set();
+  const renderedContexts = [];
+  if (contexts.length) {
+    contexts.forEach((ctx, idx) => {
+      const text = String(ctx.text_original || ctx.title || "").trim();
+      const norm = normalizeCompareText(text);
+      if (!norm || seenShownTexts.has(norm)) return;
+      seenShownTexts.add(norm);
+      renderedContexts.push({label: contextRoleMeta(ctx, idx), text});
+    });
+  } else if (fallbackContext.trim()) {
+    const norm = normalizeCompareText(fallbackContext);
+    if (norm) {
+      seenShownTexts.add(norm);
+      renderedContexts.push({label: "Ngữ cảnh", text: fallbackContext.trim()});
     }
-    for (const ctx of contexts) {
-      textBlock(place, ctx.text_original || ctx.title || "");
-    }
-  });
+  }
+  if (renderedContexts.length) {
+    section(target, "Ngữ cảnh Điều / Khoản áp dụng", place => {
+      for (const ctx of renderedContexts) {
+        const line = node("p", null, "context-item");
+        line.append(node("strong", ctx.label + ": ", "context-role-label"), document.createTextNode(ctx.text));
+        place.append(line);
+      }
+    }, true);
+  }
 
+  const primaryNorm = normalizeCompareText(primaryText);
   const required = detail.required_read || {unit_reads: [], supporting_records: []};
-  const unitReads = required.unit_reads || [];
-  if (unitReads.length) {
-    section(target, "Bắt buộc đọc kèm · " + unitReads.length + " đơn vị phụ thuộc", place => {
-      for (const entry of unitReads) {
-        const unit = entry.unit || {};
-        place.append(node("h4", unit.citation_path || unit.canonical_path || entry.unit_id));
-        textBlock(place, unit.title);
-        textBlock(place, unit.text_original);
+  const uniqueReads = [];
+  for (const entry of required.unit_reads || []) {
+    const unit = entry.unit || {};
+    const uTitle = String(unit.title || "").trim();
+    const uText = String(unit.text_original || "").trim();
+    const uTitleNorm = normalizeCompareText(uTitle);
+    const uTextNorm = normalizeCompareText(uText);
+    const keepTitle = Boolean(uTitleNorm) && !seenShownTexts.has(uTitleNorm) && uTitleNorm !== primaryNorm;
+    const keepText = Boolean(uTextNorm) && !seenShownTexts.has(uTextNorm) && uTextNorm !== primaryNorm &&
+      !(uTextNorm.length >= 25 && primaryNorm && primaryNorm.includes(uTextNorm));
+    if (!keepTitle && !keepText) continue;
+    if (keepTitle) seenShownTexts.add(uTitleNorm);
+    if (keepText) seenShownTexts.add(uTextNorm);
+    uniqueReads.push({
+      heading: unit.citation_path || unit.canonical_path || entry.unit_id,
+      title: keepTitle ? uTitle : "",
+      text: keepText ? uText : "",
+    });
+  }
+  if (uniqueReads.length) {
+    section(target, "Bắt buộc đọc kèm · " + uniqueReads.length + " đơn vị phụ thuộc", place => {
+      for (const entry of uniqueReads) {
+        place.append(node("h4", entry.heading));
+        textBlock(place, entry.title);
+        textBlock(place, entry.text);
       }
     });
   }
 
   const sources = sourcesFor(detail);
+  const enrichedLinks = enrichSourceLinks(envelope);
   section(target, "Nguồn và vị trí", place => {
     textBlock(place, [lawTitles[law], citation || law].filter(Boolean).join(" · "));
     const actionBar = node("div", null, "action-row");
     copyCitation(actionBar, citation || law);
     place.append(actionBar);
-    const links = envelope.source_links || [];
-    if (!links.length) textBlock(place, "Chưa có liên kết vị trí nguồn cho mục này.");
-    appendProofLinks(place, links.filter(link => !link.use.startsWith("dependency:")));
-    const dependencies = links.filter(link => link.use.startsWith("dependency:"));
-    if (dependencies.length) section(place, "Vị trí nguồn của mục đọc kèm", box => appendProofLinks(box, dependencies));
+    if (!enrichedLinks.length) textBlock(place, "Chưa có liên kết vị trí nguồn cho mục này.");
+    appendProofLinks(place, enrichedLinks.filter(link => !String(link.use || "").startsWith("dependency:")));
+    const dependencies = enrichedLinks.filter(link => String(link.use || "").startsWith("dependency:"));
+    if (dependencies.length) {
+      section(place, "Vị trí nguồn của mục đọc kèm", box => appendProofLinks(box, dependencies));
+    }
   }, true);
 
   section(target, "Chi tiết kỹ thuật", place => {
@@ -537,13 +648,336 @@ function copyCitation(parent, citation) {
   parent.append(button, feedback);
 }
 
+function parseDocxParagraph(link) {
+  const rawXpath = String(link?.locator?.xpath || "");
+  const rawPos = String(link?.position || "");
+  const xpathMatch = rawXpath.match(/w:p\[(\d+)\]/i) || rawPos.match(/w:p\[(\d+)\]/i);
+  if (xpathMatch) {
+    return {num: Number(xpathMatch[1]), xpath: rawXpath || rawPos};
+  }
+  const idx = link?.locator?.paragraph_index;
+  if (Number.isInteger(idx) && idx >= 0) {
+    return {num: idx + 1, xpath: rawXpath || rawPos};
+  }
+  return null;
+}
+
+function extractPdfPages(link) {
+  const loc = link?.locator || {};
+  const start = Number(loc.page_start ?? loc.page);
+  const end = Number(loc.page_end ?? start);
+  if (Number.isInteger(start) && start > 0) {
+    const pages = [];
+    if (Number.isInteger(end) && end >= start && end - start <= 200) {
+      for (let p = start; p <= end; p++) pages.push(p);
+    } else {
+      pages.push(start);
+    }
+    return pages;
+  }
+  const posMatch = String(link?.position || "").match(/trang(?:\s+tệp)?\s+(\d+)/i);
+  return posMatch ? [Number(posMatch[1])] : [];
+}
+
+function detectProofFormat(link) {
+  const fmt = String(link?.locator?.format || "").trim().toLowerCase();
+  if (fmt === "pdf" || extractPdfPages(link).length > 0 || /^PDF\b/i.test(String(link?.position || ""))) {
+    return "PDF";
+  }
+  if (fmt === "docx" || parseDocxParagraph(link) !== null) {
+    return "DOCX";
+  }
+  return fmt ? fmt.toUpperCase() : "NGUỒN";
+}
+
+function formatPdfPageRanges(pages) {
+  if (!pages.length) return "";
+  const ranges = [];
+  let start = pages[0];
+  let prev = pages[0];
+  for (let i = 1; i < pages.length; i++) {
+    const cur = pages[i];
+    if (cur === prev + 1) {
+      prev = cur;
+      continue;
+    }
+    ranges.push(start === prev ? String(start) : `${start}–${prev}`);
+    start = cur;
+    prev = cur;
+  }
+  ranges.push(start === prev ? String(start) : `${start}–${prev}`);
+  return "trang " + ranges.join(", ");
+}
+
+function formatDocxParagraphRanges(nums) {
+  if (!nums.length) return "";
+  if (nums.length <= 4) return "đoạn " + nums.join(", ");
+  return `đoạn ${nums[0]}–${nums[nums.length - 1]}`;
+}
+
+function proofClusterLabel(group) {
+  const count = group.links.length;
+  const suffix = count > 1 ? ` (gộp ${count} mục)` : "";
+  if (group.format === "PDF") {
+    const pageText = formatPdfPageRanges(group.pages);
+    return `Nguồn PDF · ${group.docCode}${pageText ? " · " + pageText : ""}${suffix}`;
+  }
+  if (group.format === "DOCX") {
+    const paraText = formatDocxParagraphRanges(group.paragraphs);
+    return `Nguồn DOCX · ${group.docCode}${paraText ? " · " + paraText : ""}${suffix}`;
+  }
+  return `Nguồn ${group.format} · ${group.docCode}${suffix}`;
+}
+
+function isSafeLocalHref(href) {
+  return typeof href === "string" && /^\/(?!\/)/.test(href);
+}
+
+function proofRoleBucket(use) {
+  const u = String(use || "target");
+  if (u === "context:0" || u === "context" || (u.startsWith("dependency:") && u.endsWith(":title"))) {
+    return {bucket: 0, subRank: 0, label: "Tiêu đề điều"};
+  }
+  if (u === "context:1") {
+    return {bucket: 1, subRank: 0, label: "Đầu khoản"};
+  }
+  if (u === "target") {
+    return {bucket: 2, subRank: 0, label: "Đoạn trích"};
+  }
+  if (u === "table_owner") {
+    return {bucket: 2, subRank: 0, label: "Bảng gốc"};
+  }
+  if (u === "table_note") {
+    return {bucket: 2, subRank: 1, label: "Ghi chú bảng"};
+  }
+  if (u === "table_cell") {
+    return {bucket: 2, subRank: 2, label: "Ô bảng"};
+  }
+  if (u.startsWith("dependency:")) {
+    return {bucket: 2, subRank: 0, label: "Đoạn trích"};
+  }
+  if (u.startsWith("context:")) {
+    return {bucket: 2, subRank: 1, label: "Đoạn trích bổ sung"};
+  }
+  if (u === "supporting_source") {
+    return {bucket: 2, subRank: 3, label: "Đoạn trích"};
+  }
+  return {bucket: 2, subRank: 4, label: "Đoạn trích"};
+}
+
+function joinPdfLines(lines) {
+  const paragraphs = [];
+  const startMarkerRe = /^(?:Điều\s+\d+|Chương\s+[IVXLC\d]+|Mục\s+\d+|Phụ\s+lục\b|\d+(?:\.\d+)*[.)]\s|[a-zđ]\)\s|[-–—•]\s|Hình\s+[A-Z0-9.]|Bảng\s+[A-Z0-9.]|[A-Z]\.\d+\s)/i;
+  const endSentenceRe = /[.!?:;…]["”’)]*$/;
+  let prevLine = "";
+  for (const line of lines) {
+    if (!paragraphs.length || startMarkerRe.test(line) || endSentenceRe.test(prevLine)) {
+      paragraphs.push(line);
+    } else {
+      paragraphs[paragraphs.length - 1] += " " + line;
+    }
+    prevLine = line;
+  }
+  return paragraphs;
+}
+
+function buildClusterSections(links) {
+  const bucketLabels = ["Tiêu đề điều", "Đầu khoản", "Đoạn trích"];
+  const buckets = [[], [], []];
+  links.forEach((link, idx) => {
+    const info = proofRoleBucket(link.use);
+    buckets[info.bucket].push({link, idx, subRank: info.subRank});
+  });
+  const seenLines = new Set();
+  const sections = [];
+  buckets.forEach((entries, bIdx) => {
+    if (!entries.length) return;
+    entries.sort((a, b) => a.subRank - b.subRank || a.idx - b.idx);
+    const proseLines = [];
+    const cellLines = [];
+    let currentCellId = null;
+    let currentCellParts = [];
+    const flushCell = () => {
+      if (!currentCellParts.length) return;
+      const merged = currentCellParts.join(" ").replace(/\s+/g, " ").trim();
+      const norm = normalizeCompareText(merged);
+      if (norm && !seenLines.has(norm)) {
+        seenLines.add(norm);
+        cellLines.push(merged);
+      }
+      currentCellParts = [];
+      currentCellId = null;
+    };
+    for (const {link} of entries) {
+      const rawQuote = String(link.quote || link.text || "");
+      if (!rawQuote.trim()) continue;
+      if (link.use === "table_cell" && link.locator?.cell_id) {
+        const cid = link.locator.cell_id;
+        if (currentCellId !== cid) {
+          flushCell();
+          currentCellId = cid;
+        }
+        currentCellParts.push(rawQuote.replace(/\s+/g, " ").trim());
+        continue;
+      }
+      flushCell();
+      for (const part of rawQuote.split(/\r?\n/)) {
+        const clean = part.replace(/\s+/g, " ").trim();
+        const norm = normalizeCompareText(clean);
+        if (!norm || seenLines.has(norm)) continue;
+        seenLines.add(norm);
+        proseLines.push(clean);
+      }
+    }
+    flushCell();
+    const paragraphs = joinPdfLines(proseLines).concat(cellLines);
+    if (paragraphs.length) {
+      sections.push({label: bucketLabels[bIdx], paragraphs});
+    }
+  });
+  return sections;
+}
+
+function clusterPrimaryAction(group) {
+  const withHref = group.links.filter(l => isSafeLocalHref(l.href));
+  if (!withHref.length) return null;
+  const preferred =
+    withHref.find(l => l.use === "target" && extractPdfPages(l).length > 0) ||
+    withHref.find(l => l.use === "target") ||
+    withHref.find(l => extractPdfPages(l).length > 0) ||
+    withHref[0];
+  const baseHref = preferred.href.split("#")[0];
+  if (group.format === "PDF" && group.pages.length > 0) {
+    const targetPage = extractPdfPages(preferred)[0] ?? group.pages[0];
+    if (/^\/sources\/[^/]+\/\d+$/.test(baseHref)) {
+      return {
+        href: `${baseHref}/original#page=${targetPage}`,
+        label: `Mở tệp PDF (trang ${targetPage})`,
+        use: preferred.use || "target",
+      };
+    }
+    if (baseHref.endsWith("/original")) {
+      return {
+        href: `${baseHref}#page=${targetPage}`,
+        label: `Mở tệp PDF (trang ${targetPage})`,
+        use: preferred.use || "target",
+      };
+    }
+  }
+  return {
+    href: preferred.href,
+    label: "Mở trang chứng cứ gốc",
+    use: preferred.use || "target",
+  };
+}
+
 function appendProofLinks(parent, links) {
-  const role = {target: "Đoạn trích", "context:0": "Tiêu đề điều", "context:1": "Đầu khoản"};
-  for (const link of links) {
-    const line = node("p");
-    publicLink(line, [role[link.use] || "Mở vị trí nguồn", link.file, link.position].filter(Boolean).join(" · "), link.href);
-    line.firstChild.dataset.use = link.use;
-    parent.append(line);
+  const validLinks = (links || []).filter(Boolean);
+  if (!validLinks.length) return;
+  const groups = new Map();
+  for (const link of validLinks) {
+    const format = detectProofFormat(link);
+    const docCode = String(link.file || "Nguồn chưa rõ").trim();
+    const key = `${format}::${docCode}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        format,
+        docCode,
+        links: [],
+        pageSet: new Set(),
+        paraSet: new Set(),
+        xpathSet: new Set(),
+      });
+    }
+    const group = groups.get(key);
+    group.links.push(link);
+    if (format === "PDF") {
+      for (const p of extractPdfPages(link)) group.pageSet.add(p);
+    } else if (format === "DOCX") {
+      const parsed = parseDocxParagraph(link);
+      if (parsed) {
+        group.paraSet.add(parsed.num);
+        if (parsed.xpath) group.xpathSet.add(parsed.xpath);
+      }
+    }
+  }
+
+  for (const group of groups.values()) {
+    group.pages = [...group.pageSet].sort((a, b) => a - b);
+    group.paragraphs = [...group.paraSet].sort((a, b) => a - b);
+    const xpaths = [...group.xpathSet];
+
+    const wrap = node("div", null, "proof-cluster");
+    const panelId = "proof-cluster-panel-" + (++proofClusterSeq);
+    const toggle = node("button", proofClusterLabel(group), "proof-cluster-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", panelId);
+    if (group.format === "DOCX" && xpaths.length) {
+      toggle.title = xpaths.join(" · ");
+    }
+
+    const panelEl = node("div", null, "proof-cluster-panel");
+    panelEl.id = panelId;
+    panelEl.hidden = true;
+
+    const mergedSections = buildClusterSections(group.links);
+    if (mergedSections.length) {
+      const quotesWrap = node("div", null, "proof-cluster-quotes");
+      for (const sec of mergedSections) {
+        const secEl = node("div", null, "proof-cluster-section");
+        secEl.append(node("span", sec.label, "proof-cluster-role"));
+        for (const para of sec.paragraphs) {
+          secEl.append(node("p", para));
+        }
+        quotesWrap.append(secEl);
+      }
+      panelEl.append(quotesWrap);
+    } else {
+      panelEl.append(node("p", "Bấm liên kết bên dưới để đối chiếu đoạn trích trong tệp nguồn.", "muted"));
+    }
+
+    const primaryAction = clusterPrimaryAction(group);
+    if (primaryAction) {
+      const actions = node("div", null, "proof-cluster-actions");
+      publicLink(actions, primaryAction.label, primaryAction.href);
+      actions.firstChild.dataset.use = primaryAction.use;
+      panelEl.append(actions);
+    }
+
+    const rawDetails = node("details", null, "proof-cluster-details");
+    rawDetails.open = false;
+    rawDetails.append(node("summary", `Chi tiết ${group.links.length} vị trí gốc`));
+    const list = node("ul", null, "proof-cluster-list");
+    for (const link of group.links) {
+      const li = node("li");
+      const info = proofRoleBucket(link.use);
+      const posLabel = group.format === "DOCX"
+        ? (parseDocxParagraph(link)?.xpath || link.position || "")
+        : (link.position || "");
+      const label = [info.label, posLabel].filter(Boolean).join(" · ");
+      if (isSafeLocalHref(link.href)) {
+        publicLink(li, label || link.file || "Vị trí nguồn", link.href);
+        li.firstChild.dataset.use = link.use || "target";
+        if (group.format === "DOCX" && link.locator?.xpath) {
+          li.firstChild.title = link.locator.xpath;
+        }
+      } else {
+        li.append(document.createTextNode(label || link.file || "Vị trí nguồn"));
+      }
+      list.append(li);
+    }
+    rawDetails.append(list);
+    panelEl.append(rawDetails);
+
+    toggle.onclick = () => {
+      const willOpen = panelEl.hidden;
+      panelEl.hidden = !willOpen;
+      toggle.setAttribute("aria-expanded", String(willOpen));
+    };
+
+    wrap.append(toggle, panelEl);
+    parent.append(wrap);
   }
 }
 
@@ -556,203 +990,6 @@ function foldVi(value) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d");
-}
-
-function hasViDiacritics(value) {
-  const s = String(value || "");
-  return /[\u0300-\u036f]/.test(s.normalize("NFD")) || /[đĐ]/.test(s);
-}
-
-function buildExactIndex(text) {
-  let normalized = "";
-  const origStart = [];
-  const origEnd = [];
-  const combiningRe = /^[\u0300-\u036f]$/;
-  for (let i = 0; i < text.length; ) {
-    const cp = text.codePointAt(i);
-    const charLen = cp > 0xffff ? 2 : 1;
-    const ch = text.slice(i, i + charLen);
-    if (combiningRe.test(ch) && origEnd.length > 0) {
-      const prevStart = origStart[origStart.length - 1];
-      const cluster = text.slice(prevStart, i + charLen).normalize("NFC").toLowerCase();
-      while (origStart.length > 0 && origStart[origStart.length - 1] === prevStart) {
-        origStart.pop();
-        origEnd.pop();
-        normalized = normalized.slice(0, -1);
-      }
-      for (let k = 0; k < cluster.length; k++) {
-        normalized += cluster[k];
-        origStart.push(prevStart);
-        origEnd.push(i + charLen);
-      }
-    } else {
-      const norm = ch.normalize("NFC").toLowerCase();
-      for (let k = 0; k < norm.length; k++) {
-        normalized += norm[k];
-        origStart.push(i);
-        origEnd.push(i + charLen);
-      }
-    }
-    i += charLen;
-  }
-  return {text: normalized, origStart, origEnd};
-}
-
-function buildFoldedIndex(text) {
-  let folded = "";
-  const origStart = [];
-  const origEnd = [];
-  for (let i = 0; i < text.length; ) {
-    const cp = text.codePointAt(i);
-    const charLen = cp > 0xffff ? 2 : 1;
-    const rawChar = text.slice(i, i + charLen);
-    const norm = rawChar
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[đĐ]/g, "d")
-      .toLowerCase();
-    if (norm.length === 0) {
-      if (origEnd.length > 0) origEnd[origEnd.length - 1] = i + charLen;
-    } else {
-      for (let k = 0; k < norm.length; k++) {
-        folded += norm[k];
-        origStart.push(i);
-        origEnd.push(i + charLen);
-      }
-    }
-    i += charLen;
-  }
-  return {text: folded, origStart, origEnd};
-}
-
-function extractHighlightTerms(query) {
-  const normalized = String(query || "").normalize("NFC").trim();
-  if (!normalized) return {exactMode: true, terms: []};
-  const exactMode = hasViDiacritics(normalized);
-  const edgePunctRe = /^[.,;:!?()[\]{}"'“”‘’/\\\-–—…]+|[.,;:!?()[\]{}"'“”‘’/\\\-–—…]+$/g;
-  const endBreakRe = /[.,;:!?()[\]{}"'“”‘’…]+$/;
-  const rawParts = normalized.split(/\s+/);
-  const runs = [];
-  let currentRun = [];
-
-  for (const part of rawParts) {
-    const endsBreak = endBreakRe.test(part);
-    const clean = part.replace(edgePunctRe, "");
-    const cleanLower = clean.toLowerCase();
-    const isStop = !clean || (exactMode ? VI_STOPWORDS.has(cleanLower) : VI_STOPWORDS_FOLDED.has(foldVi(clean)));
-    if (isStop) {
-      if (currentRun.length) {
-        runs.push(currentRun);
-        currentRun = [];
-      }
-      continue;
-    }
-    currentRun.push(clean);
-    if (endsBreak) {
-      runs.push(currentRun);
-      currentRun = [];
-    }
-  }
-  if (currentRun.length) runs.push(currentRun);
-
-  const termMap = new Map();
-  const isCodeOrNumber = token => /^[a-z]\.\d+[a-z0-9]*$/i.test(token) || /^\d{2,}$/.test(token);
-  const normalizeTerm = value => exactMode ? value.normalize("NFC").toLowerCase() : foldVi(value);
-
-  for (const run of runs) {
-    for (let n = Math.min(3, run.length); n >= 2; n--) {
-      for (let i = 0; i <= run.length - n; i++) {
-        const phrase = normalizeTerm(run.slice(i, i + n).join(" ").replace(/\s+/g, " "));
-        if (phrase.length >= 3) termMap.set(phrase, true);
-      }
-    }
-    for (const token of run) {
-      const term = normalizeTerm(token);
-      const isCode = isCodeOrNumber(token);
-      const isGeneric = exactMode
-        ? GENERIC_SINGLE_WORDS.has(term)
-        : GENERIC_SINGLE_WORDS_FOLDED.has(term);
-      if (isCode || (!isGeneric && term.length >= 2)) {
-        if (!termMap.has(term)) termMap.set(term, false);
-      }
-    }
-  }
-
-  const terms = [...termMap.entries()]
-    .map(([term, isPhrase]) => ({term, isPhrase}))
-    .sort((a, b) => (b.isPhrase ? 1 : 0) - (a.isPhrase ? 1 : 0) || b.term.length - a.term.length || a.term.localeCompare(b.term))
-    .slice(0, 64);
-
-  return {exactMode, terms};
-}
-
-function renderHighlightedSnippet(text, query) {
-  const frag = document.createDocumentFragment();
-  const raw = String(text || "");
-  if (!raw) return frag;
-  const {exactMode, terms} = extractHighlightTerms(query);
-  if (!terms.length) {
-    frag.append(document.createTextNode(raw));
-    return frag;
-  }
-
-  const {text: haystack, origStart, origEnd} = exactMode ? buildExactIndex(raw) : buildFoldedIndex(raw);
-  const isWordChar = ch => /[a-z0-9]/.test(foldVi(ch));
-  const candidates = [];
-
-  for (const {term, isPhrase} of terms) {
-    let from = 0;
-    while (from <= haystack.length - term.length) {
-      const idx = haystack.indexOf(term, from);
-      if (idx === -1) break;
-      const endIdx = idx + term.length;
-      const leftOk = idx === 0 || !isWordChar(haystack[idx - 1]);
-      const rightOk = endIdx === haystack.length || !isWordChar(haystack[endIdx]);
-      if (leftOk && rightOk) {
-        candidates.push({
-          start: origStart[idx],
-          end: origEnd[endIdx - 1],
-          isPhrase,
-          weight: term.length,
-        });
-      }
-      from = idx + 1;
-    }
-  }
-
-  if (!candidates.length) {
-    frag.append(document.createTextNode(raw));
-    return frag;
-  }
-
-  candidates.sort((a, b) =>
-    (b.isPhrase ? 1 : 0) - (a.isPhrase ? 1 : 0) ||
-    b.weight - a.weight ||
-    (b.end - b.start) - (a.end - a.start) ||
-    a.start - b.start
-  );
-  const accepted = [];
-  for (const cand of candidates) {
-    const overlaps = accepted.some(sel => !(cand.end <= sel.start || cand.start >= sel.end));
-    if (!overlaps) accepted.push(cand);
-  }
-  accepted.sort((a, b) => a.start - b.start);
-
-  let cursor = 0;
-  for (const span of accepted) {
-    if (span.start > cursor) {
-      frag.append(document.createTextNode(raw.slice(cursor, span.start)));
-    }
-    const mark = document.createElement("mark");
-    mark.className = "hl-match";
-    mark.append(document.createTextNode(raw.slice(span.start, span.end)));
-    frag.append(mark);
-    cursor = span.end;
-  }
-  if (cursor < raw.length) {
-    frag.append(document.createTextNode(raw.slice(cursor)));
-  }
-  return frag;
 }
 
 function snippetText(rawText, maxLen = 280) {
@@ -842,7 +1079,7 @@ function answerFor(data) {
         node("blockquote", detail.text_original || record.text_original || "")
       );
       renderSignImages(place, detail.linked_images?.length ? detail.linked_images : (topHit.linked_images || []));
-      if (envelope.source_links?.length) appendProofLinks(place, envelope.source_links);
+      if (envelope.source_links?.length) appendProofLinks(place, enrichSourceLinks(envelope));
       const actionBar = node("div", null, "action-row");
       copyCitation(actionBar, topHit.citation_path);
       appendReader(actionBar, topHit);
@@ -910,15 +1147,19 @@ function rankedCard(hit, query = "") {
   void readRecord(hit.record_id).then(envelope => {
     const detail = envelope.dataset_response || {};
     const rawText = detail.text_original || detail.record?.text_original || detail.record?.source_original || "";
+    const cleanFull = String(rawText || "").replace(/\s+/g, " ").trim();
     const snippet = snippetText(rawText, 280);
     if (snippet) {
+      previewBox.dataset.fullTextShown = String(cleanFull.length > 0 && cleanFull.length <= 280);
       const p = node("p");
-      p.append(renderHighlightedSnippet(snippet, query));
+      p.append(document.createTextNode(snippet));
       previewBox.replaceChildren(p);
     } else {
+      previewBox.dataset.fullTextShown = "false";
       previewBox.replaceChildren();
     }
   }).catch(() => {
+    previewBox.dataset.fullTextShown = "false";
     previewBox.replaceChildren();
   });
 
@@ -1001,20 +1242,16 @@ function renderLoadingPanel(container, query, mode, reserve) {
 }
 
 const getMode = () => form.querySelector("input[name=mode]:checked").value;
-form.addEventListener("change", () => {
-  rankingOption.disabled = getMode() !== "hybrid_rerank" || modeStatus.hybrid_rerank?.phase !== "ready";
-  if (rankingOption.disabled) rankingOption.checked = false;
-});
 const activeScope = () => document.querySelector("#source-filter").hidden ? null : lawFilter.value || null;
 const activeType = () => document.querySelector("#type-filter").hidden ? null : recordTypeFilter.value || null;
 const errorKind = error => error.status === 504 ? "timeout" : error.status === 503 ? "unavailable" : "error";
-const sendSearch = (request, mode, reserve = request.reserve) => call("/api/search", {
+const sendSearch = (request, mode) => call("/api/search", {
   query: request.query,
   mode,
   top_k: request.count,
   law_id: request.law,
   record_type: request.recordType,
-  evidence_rerank: reserve,
+  evidence_rerank: false,
 });
 
 let searchGeneration = 0;
@@ -1062,18 +1299,16 @@ form.addEventListener("submit", event => {
   if (!query) { setNotice("Hãy nhập câu hỏi."); return; }
   setNotice("");
   const mode = getMode();
-  const reserve = mode === "hybrid_rerank" && rankingOption.checked;
   pendingSearch = {
     id: ++searchGeneration,
     query,
     mode,
     count: Number(topK.value),
-    reserve,
     law: activeScope(),
     recordType: activeType(),
   };
   clearActiveLoading();
-  stopActiveLoading = renderLoadingPanel(results, query, mode, reserve);
+  stopActiveLoading = renderLoadingPanel(results, query, mode, false);
   results.setAttribute("aria-busy", "true");
   if (!runningSearch) void searchLoop();
 });
@@ -1109,6 +1344,10 @@ function selectTab(button) {
   }
   if (button.id === "tab-compare" && !compareQuery.value.trim()) {
     compareQuery.value = queryBox.value;
+    compareQuery.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+  if (window.VTLS_SIMPLE?.onTabChange) {
+    window.VTLS_SIMPLE.onTabChange(button.id);
   }
 }
 tabButtons.forEach((button, i) => {
@@ -1134,6 +1373,7 @@ if (new URLSearchParams(location.search).get("mode") === "bm25") {
 }
 
 let comparisonGeneration = 0;
+if (compareForm && comparison) {
 compareForm.addEventListener("submit", async event => {
   event.preventDefault();
   const query = compareQuery.value.trim();
@@ -1141,7 +1381,6 @@ compareForm.addEventListener("submit", async event => {
   const id = ++comparisonGeneration;
   const request = {query, count: Number(compareK.value), law: activeScope(), recordType: activeType()};
   const modes = ["bm25", "dense", "hybrid", "hybrid_rerank"];
-  if (compareOption.checked) modes.push("reserve");
   const grid = node("div", null, "compare-grid");
   const intro = node("div", null, "results-heading");
   const metaBar = node("div", null, "results-meta-bar");
@@ -1184,16 +1423,15 @@ compareForm.addEventListener("submit", async event => {
       state.textContent = loadingPhaseText(mode, mode === "reserve", (performance.now() - start) / 1000);
     }, 100);
     try {
-      const data = await sendSearch(request, backend, mode === "reserve");
+      const data = await sendSearch(request, backend, false);
       clearInterval(compareTimer);
       if (id !== comparisonGeneration) return;
       const elapsed = performance.now() - start;
       state.dataset.phase = "done";
-      state.textContent = "Đã chạy " + labels[data.evidence_rerank ? "reserve" : data.executed_mode] +
+      state.textContent = "Đã chạy " + labels[data.executed_mode] +
         " · " + data.results.length + "/" + request.count + " kết quả";
       textBlock(card, "Phản hồi " + formatTime(elapsed) +
         (Number.isFinite(data.search_ms) ? " · Truy vấn " + formatTime(data.search_ms) : ""));
-      card.append(answerFor(data));
       if (data.results.length) {
         section(card, "Xem thứ hạng từ API", place => {
           for (const hit of data.results) place.append(rankedCard(hit, query));
@@ -1207,11 +1445,16 @@ compareForm.addEventListener("submit", async event => {
     }
   }
 });
+}
 
 lawFilter.onchange = () => {
   for (const source of document.querySelectorAll("#source-list li")) {
     source.dataset.active = String(source.dataset.law === lawFilter.value);
   }
+  if (window.VTLS_SIMPLE?.onScopeChange) window.VTLS_SIMPLE.onScopeChange();
+};
+recordTypeFilter.onchange = () => {
+  if (window.VTLS_SIMPLE?.onScopeChange) window.VTLS_SIMPLE.onScopeChange();
 };
 
 async function init() {
@@ -1225,7 +1468,7 @@ async function init() {
     const dataset = await call("/api/corpus");
     const allowed = new Set(dataset.filter_law_ids);
     document.querySelector("#snapshot").textContent =
-      `v10-candidate.3 | ${dataset.targets.toLocaleString("vi-VN")} bản ghi | Snapshot ${dataset.snapshot} | experimental / ${dataset.applicability || "pending_review"}`;
+      `v10-candidate.5-simple · RRF 60 · Xếp lại 10 · Đọc thêm 60/kênh | ${dataset.targets.toLocaleString("vi-VN")} bản ghi | Snapshot ${dataset.snapshot} | experimental / ${dataset.applicability || "pending_review"}`;
     document.querySelector("#source-totals").textContent =
       `${dataset.sources.length} nguồn (SRC-001..SRC-007) · ${allowed.size} văn bản được lập chỉ mục`;
     document.querySelector("#dataset-versions").textContent =
@@ -1271,4 +1514,11 @@ async function init() {
     document.querySelector("#source-totals").textContent = error.message;
   }
 }
+window.VTLS_CORE = {
+  call, node, section, textBlock, publicLink, readRecord, drawDetail, appendReader,
+  copyCitation, formatTime, activeScope, activeType, lawTitles,
+  getModeStatus: () => modeStatus,
+  refreshStatus, answerFor, rankedCard, errorKind, sendSearch,
+  lawFilter, recordTypeFilter, queryBox, compareQuery, compareK,
+};
 void init();

@@ -1,4 +1,4 @@
-"""Worker adapter for the v10-candidate.3 consumer and retrieval pipeline."""
+"""Worker adapter for the v10-candidate.4 consumer and retrieval pipeline."""
 import json
 import os
 import time
@@ -12,6 +12,9 @@ CONFIG = json.loads((HERE / "data_config.json").read_text("utf8"))
 def initial():
     return {
         "demo_build": CONFIG["demo_build"],
+        "retrieval_profile": "semantic-v5",
+        "rerank_pool": int(__import__("os").environ.get("VTLS_RERANK_POOL",10)),
+        "card_pool_per_channel": int(__import__("os").environ.get("VTLS_CARD_POOL_DEPTH",60)),
         "dataset_version": CONFIG["dataset_version"],
         "index_version": CONFIG["index_version"],
         "dense_version": CONFIG["dense_version"],

@@ -1,6 +1,9 @@
-"""FastAPI application for v10-candidate.3 with isolated persistent workers and 30s deadline."""
+"""FastAPI application for v10-candidate.5-simple (port 8536) with read-only evaluation endpoints."""
 import argparse
 from contextlib import asynccontextmanager
+from functools import lru_cache
+from hashlib import sha256
+import json
 import logging
 import os
 from pathlib import Path
@@ -88,6 +91,10 @@ def create_app(factory=Service):
     @app.get("/assets/display-data.json")
     def display():
         return {"dataset": workers.status(), "evaluation": None}
+
+    @app.get("/favicon.ico")
+    def favicon():
+        return Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#065e55"/><text x="9" y="25" font-size="24" fill="white">§</text></svg>',media_type="image/svg+xml")
 
     @app.get("/api/status")
     def status():
@@ -202,20 +209,84 @@ def create_app(factory=Service):
             content_disposition_type="inline" if fmt == "pdf" else "attachment",
         )
 
+    @app.get("/api/evaluation/summary")
+    def evaluation_summary():
+        data = _load_eval_file("dev54_dashboard.json")
+        return PublicJSONResponse(data, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/evaluation/queries")
+    def evaluation_queries():
+        data = _load_eval_file("dev54_queries.json")
+        return PublicJSONResponse(data, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/evaluation/qrels/{qid}")
+    def evaluation_qrels(qid: str):
+        bundle = _load_eval_file("dev54_qrels.json")
+        if qid not in bundle.get("judged", {}):
+            raise HTTPException(404, "Không tìm thấy câu hỏi Dev54.")
+        return PublicJSONResponse(
+            {
+                "qid": qid,
+                "benchmark_name": bundle["benchmark_name"],
+                "source_version": bundle["source_version"],
+                "snapshot": bundle["snapshot"],
+                "qrels_sha256": bundle["qrels_sha256"],
+                "positive_count": bundle["positive_counts"][qid],
+                "judged": bundle["judged"][qid],
+                "required_groups": bundle["required_groups"][qid],
+                "scoring_conventions": bundle["scoring_conventions"],
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+
     app.mount("/assets", StaticFiles(directory=HERE / "web"), name="assets")
     return app
 
 
+def _eval_dir() -> Path:
+    return Path(os.environ.get("VTLS_EVAL_DIR", str(HERE.parent / "evaluation/v105/display"))).resolve()
+
+
+@lru_cache(maxsize=8)
+def _load_eval_verified(eval_root: str, filename: str, manifest_mtime_ns: int):
+    root = Path(eval_root)
+    manifest_path = root / "eval_manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError("Missing eval_manifest.json")
+    manifest = json.loads(manifest_path.read_bytes().decode("utf-8"))
+    meta = (manifest.get("files") or {}).get(filename)
+    if not meta:
+        raise KeyError(filename)
+    target = (root / filename).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        raise FileNotFoundError(filename)
+    raw = target.read_bytes()
+    if len(raw) != meta["size_bytes"] or sha256(raw).hexdigest() != meta["sha256"]:
+        raise ValueError(f"Evaluation artifact checksum mismatch: {filename}")
+    return json.loads(raw.decode("utf-8"))
+
+
+def _load_eval_file(filename: str):
+    root = _eval_dir()
+    manifest_path = root / "eval_manifest.json"
+    try:
+        mtime = manifest_path.stat().st_mtime_ns
+        return _load_eval_verified(str(root), filename, mtime)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        logging.warning("Read-only evaluation artifact unavailable (%s): %s", filename, exc)
+        raise HTTPException(503, detail={"code": "INDEX_UNAVAILABLE"}) from exc
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description="Run VTLS Demo v10 FastAPI server")
-    cli.add_argument("--port", type=int, default=8531)
+    cli.add_argument("--port", type=int, default=8536)
     cli.add_argument("--bundle-dir", type=Path)
     cli.add_argument("--model-cache", type=Path)
     cli.add_argument("--hf-hub-cache", type=Path)
     cli.add_argument("--fixture-dir", type=Path)
     args = cli.parse_args()
-    if args.port in {8515, 8524, 8525, 8526, 8529, 8530} or not 1024 <= args.port <= 65535:
-        cli.error("Cần cổng thử riêng trong khoảng 1024-65535 (tránh 8515, 8524-8526, 8529, 8530).")
+    if args.port in {8515, 8524, 8525, 8526, 8529, 8530, 8531, 8532, 8533, 8534, 8535} or not 1024 <= args.port <= 65535:
+        cli.error("Cần cổng thử riêng trong khoảng 1024-65535 (tránh 8515, 8524-8526, 8529-8535).")
     if args.bundle_dir:
         os.environ["VTLS_V10_BUNDLE_DIR"] = str(args.bundle_dir.resolve())
     if args.model_cache:

@@ -1,4 +1,4 @@
-"""Grounded answer assembly and enrichment for v10-candidate.3."""
+"""Grounded answer assembly and enrichment for v10-candidate.5."""
 from contextvars import ContextVar
 from html import escape
 from threading import Lock
@@ -108,12 +108,17 @@ def search(payload: Search):
     if extended and not payload.evidence_rerank:
         raise HTTPException(422, "Tra bổ sung chỉ áp dụng với cấu hình thử của Reranker.")
     query = payload.query.strip()
+    import os
+    from v10_vectors import card_pool_trace_var
+    card_pool_trace_var.set(None)
     base = demo.search(
         demo.Request(
             **payload.model_dump(exclude={"answer_profile", "facet_retrieval", "include_answer", "answer_enrichment"}),
             include_answer=payload.include_answer and payload.answer_profile == "legacy",
         )
     )
+    active_card_trace = base["rerank_trace"] or card_pool_trace_var.get()
+    card_pool_depth = int(os.environ.get("VTLS_CARD_POOL_DEPTH", "60"))
     hits = base["results"]
     extra = (
         expand(
@@ -129,7 +134,8 @@ def search(payload: Search):
 
         added, enrichment_calls = collect(
             query, hits, payload.mode, payload.law_id, demo.active, demo.vectors,
-            base["rerank_trace"], demo.carriers_map, record_type=payload.record_type,
+            active_card_trace, demo.carriers_map, record_type=payload.record_type,
+            card_pool_depth=card_pool_depth,
         )
         seen = {h["record_id"] for h in extra}
         extra.extend(h for h in added if h["record_id"] not in seen)
@@ -141,6 +147,9 @@ def search(payload: Search):
             finally:
                 times["source_read_ms"] = times.get("source_read_ms", 0) + 1000 * (perf_counter() - started)
 
+        from coverage_parts import resolve, finalize
+        if payload.answer_enrichment:
+            resolve(query, hits, extra, demo.active, payload, timed_read, enrichment_calls)
         assembled = perf_counter()
         answer = complete(query, hits, extra, timed_read)
         phrases = sanction_action_phrases(fold(query))
@@ -163,6 +172,10 @@ def search(payload: Search):
                 extra.extend(added)
                 enrichment_calls.append(dict(channel="sanction_action_bm25", query=action_query, top_k=6))
                 answer = complete(query, hits, extra, timed_read)
+        from scope_notes import supplement, guard_actions
+        supplement(query, answer, hits, extra, demo.active, payload, timed_read, enrichment_calls)
+        guard_actions(query, answer)
+        answer = finalize(query,answer,hits,extra,timed_read)
         times["assembly_total_ms"] = 1000 * (perf_counter() - assembled)
         base.update(answer=answer, answer_status=answer["status"])
     times["candidate_without_encode_ms"] = max(0, times.get("candidate_total_ms", 0) - times.get("encode_ms", 0))
@@ -170,6 +183,7 @@ def search(payload: Search):
     return {
         **base,
         "results": _attach_hit_metadata(hits),
+        "demo_build": demo.BUILD,
         "requested_mode": payload.mode,
         "answer_profile": payload.answer_profile,
         "evidence_pool": _attach_hit_metadata(extra),

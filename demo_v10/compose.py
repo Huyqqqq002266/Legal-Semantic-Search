@@ -1,4 +1,4 @@
-"""Extractive answers with TT38 Q152/Q153 clarify-expansion protection."""
+"""Extractive answers with TT38 speed and distance clarify-expansion protection."""
 import re
 from decimal import Decimal
 from hashlib import sha256
@@ -39,14 +39,9 @@ def bound(value, line, unit):
 
 
 def excess(q):
-    speed = r"(\d+(?:[,.]\d+)?)\s*km\s*/\s*h"
-    limit = re.search(r"(?:gioi han|toi da|cho phep|quy dinh)\s*(?:la |toc do )?" + speed, q)
-    actual = re.search(r"(?:do duoc|chay|di|van toc|toc do thuc te|chay voi toc do)\s*(?:la )?" + speed, q)
-    if limit and actual and len(re.findall(speed, q)) == 2:
-        return number(actual[1]) - number(limit[1])
-    diff = re.search(r"(?:qua|vuot) (?:toc do )?(?:quy dinh |cho phep )?" + speed, q)
-    if diff and len(re.findall(speed, q)) == 1:
-        return number(diff[1])
+    from intent import parse_speed_excess
+
+    return parse_speed_excess(q)
 
 
 def refers(action, consequence):
@@ -121,15 +116,26 @@ class Card:
         self.ask = []
 
     def find(self, pattern, *, lead="", within=None):
-        return next(
-            (
-                u
-                for u in self.entries
-                if re.search(pattern, u["value"])
-                and re.search(lead, u["lead"])
-                and (not within or u["path"].startswith(within))
+        from legal_match import authority_rank, record_type_rank
+
+        matches = [
+            u
+            for u in self.entries
+            if re.search(pattern, u["value"])
+            and re.search(lead, u["lead"])
+            and (not within or u["path"].startswith(within))
+        ]
+        if not matches:
+            return None
+        # Prefer primary non-dependency sources and higher statutory authority
+        # (Law > Decree > Circular > QCVN), keeping stable retrieval order on ties.
+        return min(
+            matches,
+            key=lambda u: (
+                u["role"].startswith("dependency:"),
+                authority_rank(u["path"]),
+                record_type_rank(u["hit"].get("record_type")),
             ),
-            None,
         )
 
     def put(self, label, unit, *, context=False):
@@ -396,7 +402,7 @@ def retest(q, card):
             match = re.search(r"điểm (\w) khoản (\d+) Điều (\d+)", text(ref["body"]))
             if not match or not doc["path"].endswith(f"Điều {match[3]} > Khoản {match[2]} > Điểm {match[1]}"):
                 doc = None
-        card.put("Giấy tờ được dẫn chiếu · lưu ý đối tượng áp dụng", doc)
+        card.put("Giấy tờ được dẫn chiếu · chỉ với đối tượng nêu tại điểm này", doc, context=False)
 
 
 def passenger(q, card):
@@ -426,7 +432,8 @@ def passenger(q, card):
         card.missing.append("Đi khám thông thường không tự chứng minh trường hợp cấp cứu; chỉ kết luận trong điều kiện ngoại lệ đã có nguồn")
 
 
-def training(q, card):
+def training(query, card):
+    q = fold(query)
     """Select only source-typed road-practice rows, never total practice as DAT."""
     named = re.search(r"(?:hang|bang)\s+([^?;.]+)", q)
     classes = set(re.findall(r"\b[a-d]\d?e?\b", named[1])) if named else set()
@@ -435,7 +442,7 @@ def training(q, card):
             "Chương trình cho hạng " + ", ".join(sorted(classes - {"b", "c1"})).upper() + " chưa được đối chiếu trong bảng B/C1 này"
         )
         return
-    for need in dat_requirements(q):
+    for need in dat_requirements(query):
         expected = "km" if "km" in need else "giờ" if "Số giờ" in need else None
         matches = [
             u
@@ -474,7 +481,8 @@ _TRAFFIC_CONTEXT_RE = re.compile(
 )
 
 
-def _is_excluded_from_sanction(q):
+def _is_excluded_from_sanction(query):
+    q = fold(query)
     """Exclude pure traffic rules, TT 38 speed/distance, QCVN signs, TT 35 training, and out-of-scope fee queries."""
     strong = bool(_STRONG_SANCTION_RE.search(q))
     if re.search(r"\b(?:38/2024|tt\s*38|thong tu 38)\b", q):
@@ -490,7 +498,7 @@ def _is_excluded_from_sanction(q):
         and not strong
     ):
         return True
-    if dat_requirements(q) or learning_format(q) or re.search(
+    if dat_requirements(query) or learning_format(q) or re.search(
         r"\b(?:35/2024|tt\s*35|thong tu 35|dao tao|sat hach|hoc lai|ho so|bao luu|phu luc|mau so 0[12]|bai thi)\b",
         q,
     ):
@@ -528,7 +536,7 @@ def _has_majority_nd168_sanction_hits(hits, entries):
 def is_sanction_intent(query, hits=None, entries=None):
     """Detect natural sanction/consequence queries (for penalties branch and carrier expansion)."""
     q = fold(query)
-    if _is_excluded_from_sanction(q):
+    if _is_excluded_from_sanction(query):
         return False
     if _SANCTION_QUERY_RE.search(q):
         if _STRONG_SANCTION_RE.search(q) or _TRAFFIC_CONTEXT_RE.search(q):
@@ -571,6 +579,50 @@ def _qcvn_sign_match(q, hits, entries):
     return matched[0].upper(), unit
 
 
+def _extract_asked_sign_codes(q):
+    codes = []
+    for m in re.finditer(r"(?<![a-z0-9])([a-z]{1,2}\.\d{3})([a-z])(?:/([a-z]))?(?![a-z0-9])", q):
+        codes.append(m[1] + m[2])
+        if m[3]:
+            codes.append(m[1] + m[3])
+    for m in re.finditer(r"(?<![a-z0-9])([a-z]{1,2}\.\d{3}|r\.e,\d+[a-z]?|s\.g,\d+[a-z]?)(?![a-z0-9])", q):
+        if not any(c.startswith(m[1]) for c in codes):
+            codes.append(m[1])
+    return list(dict.fromkeys(codes))
+
+
+def _match_explicit_sign_codes(q, card):
+    """Match asked QCVN sign codes by primary sign heading across the whole evidence pool."""
+    from legal_match import sign_heading_matches
+
+    codes = _extract_asked_sign_codes(q)
+    if not codes:
+        return False
+    # Only engage direct sign-entry answer when the query actually asks about sign(s).
+    found_any = False
+    for code in codes:
+        unit = next(
+            (
+                u for u in card.entries
+                if u["hit"].get("record_type") == "qcvn-sign-entry.v1"
+                and not u["role"].startswith("dependency:")
+                and sign_heading_matches("\n".join(x["text"] for x in u["body"]), code)
+            ),
+            None,
+        )
+        if unit:
+            found_any = True
+            card.put(f"Biển báo / báo hiệu {code.upper()}", unit, context=True)
+        else:
+            card.missing.append(f"Ý nghĩa và điều kiện của biển {code.upper()} chưa được trích từ nguồn tương ứng")
+    if found_any:
+        if re.search(r"bao nhieu met|khoang cach|dat cach", q) and len(codes) > 1:
+            card.missing.append("Cần đối chiếu riêng điều kiện khoảng cách đặt từng biển được hỏi")
+        return True
+    card.missing.clear()
+    return False
+
+
 def compose_existing(query, hits, read=evidence.read):
     q = fold(query)
     if not hits:
@@ -583,6 +635,8 @@ def compose_existing(query, hits, read=evidence.read):
         penalties(q, card)
         if not card.parts and not card.ask:
             card.missing.clear()
+    elif _match_explicit_sign_codes(q, card):
+        return card.finish()
     elif (sign_match := _qcvn_sign_match(q, hits, card.entries)):
         code, unit = sign_match
         card.put(f"Biển báo / báo hiệu {code}", unit, context=True)
@@ -618,8 +672,8 @@ def compose_existing(query, hits, read=evidence.read):
         passenger(q, card)
     elif driver_age(q):
         age(q, card)
-    elif dat_requirements(q):
-        training(q, card)
+    elif dat_requirements(query):
+        training(query, card)
     elif re.search(r"het han|qua (?:thoi )?han", q) and re.search("thi|sat hach|ho so", q):
         retest(q, card)
     elif re.search(r"giay phep|bang lai|gplx", q) and re.search(r"phan khoi|cm3|kg|\dcc", q):
@@ -663,8 +717,13 @@ def compose_existing(query, hits, read=evidence.read):
 
 
 def compose(query, hits, read=evidence.read):
+    from coverage_parts import specific
+    focused = specific(query, hits, read)
+    if focused:
+        return focused
     original = compose_existing(query, hits, read)
-    if original["status"] == "full":
+    from coverage_parts import supported
+    if original["status"] == "full" and supported(query, original):
         return original
     from facets import additional
 
@@ -702,7 +761,7 @@ def expand(query, hits, trace, mapping, carriers, law=None, record_type=None):
 
 
 def _is_tt38_speed_query(query):
-    """Detect TT 38 speed/distance queries (including Q152/Q153) needing excerpt preservation under expanded pool."""
+    """Detect TT 38 speed/distance queries (including speed and distance) needing excerpt preservation under expanded pool."""
     q = fold(query)
     return ("toc do" in q or "khoang cach" in q or "dong dan cu" in q) and (
         "bien" in q or "dong dan cu" in q or "duong doi" in q or "khong" in q
@@ -711,13 +770,17 @@ def _is_tt38_speed_query(query):
 
 def _complete(query, hits, extra, read=evidence.read):
     base = compose(query, hits, read)
-    if not extra or base["status"] == "full":
+    from coverage_parts import choose, supported
+    if not extra or (base["status"] == "full" and supported(query,base)):
         return base
-    # Safeguard for TT 38 speed queries (Q152/Q153): even when base status is 'clarify',
+    # Safeguard for TT 38 speed queries (speed and distance): even when base status is 'clarify',
     # allow secondary expansion from Top-60 trace if excerpts were pushed below cut-off.
-    if base["status"] == "clarify" and not (base.get("missing") or _is_tt38_speed_query(query)):
+    if base["status"] == "clarify" and "requirements" not in base and not (base.get("missing") or _is_tt38_speed_query(query)):
         return base
     candidate = compose(query, hits + extra, read)
+    preferred = choose(query, base, candidate)
+    if preferred is not None:
+        return preferred
     old = {x["citation_path"] for x in base["excerpts"]}
     new = {x["citation_path"] for x in candidate["excerpts"]}
     if old <= new and len(candidate["excerpts"]) > len(base["excerpts"]):
@@ -733,7 +796,7 @@ def complete(query, hits, extra, read=evidence.read):
 
     answer = check(query, answer)
     fragments = split_facets(query)
-    if answer["status"] in {"partial", "related"} and 1 < len(fragments) <= 3:
+    if "requirements" not in answer and answer["status"] in {"partial", "related"} and 1 < len(fragments) <= 3:
         signatures = {(p["citation_path"], p["excerpt"]) for p in answer["excerpts"]}
         for fragment in fragments:
             if len(fragment.split()) < 6:

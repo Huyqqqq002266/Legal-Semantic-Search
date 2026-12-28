@@ -42,7 +42,7 @@ def discover_main_repo_root() -> Path | None:
 
 
 def state_dir() -> Path:
-    default = REPO_ROOT / ".runtime/v10"
+    default = REPO_ROOT / ".runtime/v105/state"
     p = Path(os.environ.get("VTLS_STATE_DIR", str(default))).resolve()
     p.mkdir(parents=True, exist_ok=True)
     return p
@@ -100,7 +100,7 @@ def extract_bundle_zip(zip_path: Path) -> Path:
 
 
 def resolve_bundle_dir(explicit: Path | str | None = None) -> Path:
-    """Resolve v10-003 bundle directory or ZIP without hardcoding machine-specific drive letters."""
+    """Resolve v10-candidate.4 bundle directory or ZIP without hardcoding machine-specific drive letters."""
     supplied = explicit if explicit is not None else (
         os.environ.get("VTLS_V10_BUNDLE_DIR") or os.environ.get("VTLS_V10_BUNDLE_ZIP")
     )
@@ -111,18 +111,7 @@ def resolve_bundle_dir(explicit: Path | str | None = None) -> Path:
         if path.is_dir():
             return path
         raise FileNotFoundError(f"Explicit bundle is unavailable: {path}")
-    candidates: list[Path] = []
-
-    # Default search inside repo root, then main repo root (if worktree)
-    search_roots = [REPO_ROOT]
-    main_root = discover_main_repo_root()
-    if main_root is not None:
-        search_roots.append(main_root)
-
-    for base in search_roots:
-        candidates.append(base / "staging/huy-step7-bundle-v10-003")
-        candidates.append(base / "staging/huy-step7-bundle-v10-003/vtls-step7-bundle-v10-003.zip")
-    candidates.append(HERE / "bundle")
+    candidates = [REPO_ROOT / ".runtime/v105/bundle"]
 
     for cand in candidates:
         p = cand.resolve()
@@ -131,12 +120,12 @@ def resolve_bundle_dir(explicit: Path | str | None = None) -> Path:
         if p.is_dir() and (p / "dataset/candidate_manifest.json").is_file():
             return p
     raise FileNotFoundError(
-        "Không tìm thấy gói dữ liệu v10-003. Hãy truyền --bundle-dir hoặc đặt VTLS_V10_BUNDLE_DIR."
+        "Không tìm thấy gói dữ liệu v10-candidate.4. Hãy truyền --bundle-dir hoặc đặt VTLS_V10_BUNDLE_DIR."
     )
 
 
 def verify_bundle_pins(bundle_dir: Path, *, decoded=None) -> dict:
-    """Verify pinned SHA-256 hashes and metadata for v10-candidate.3."""
+    """Verify pinned SHA-256 hashes and metadata for v10-candidate.4."""
     bundle_dir = bundle_dir.resolve()
     expected = CONFIG["pinned_sha256"]
     checked: dict[str, str] = {}
@@ -295,38 +284,20 @@ def _find_hf_snapshot(roots: list[Path], repo_id: str, revision: str) -> Path | 
     return None
 
 
+def local_cache_root() -> Path:
+    portable = REPO_ROOT / ".model-cache-v10"
+    config = REPO_ROOT / ".runtime/v105/cache-location.txt"
+    if config.is_file():
+        path = config.read_text(encoding="utf-8-sig").strip()
+        if path:
+            return (REPO_ROOT / path).resolve()
+    return portable
+
+
 def resolve_model_caches(bundle_dir: Path) -> dict[str, Path | None]:
-    """Discover local BGE-M3 and BGE-reranker-v2-m3 snapshots from env or repo-relative caches."""
-    search_roots: list[Path] = []
-    for env_key in ("VTLS_MODEL_CACHE", "HF_HUB_CACHE"):
-        val = os.environ.get(env_key)
-        if val:
-            search_roots.append(Path(val))
-
-    # Respect user HF_HOME only if it isn't the isolated empty runtime hf-home
-    runtime_hf = (state_dir() / "hf-home").resolve()
-    env_hf_home = os.environ.get("HF_HOME")
-    if env_hf_home and Path(env_hf_home).resolve() != runtime_hf:
-        search_roots.append(Path(env_hf_home))
-
-    search_roots.append(bundle_dir / "hf-cache")
-
-    repo_bases = [REPO_ROOT]
-    main_root = discover_main_repo_root()
-    if main_root is not None:
-        repo_bases.append(main_root)
-
-    for base in repo_bases:
-        search_roots.extend([
-            base / "staging/huy-hybrid-v6-qa-001/model-cache",
-            base / "staging/qdrant-general-ranking-001/hf-reranker",
-            base / ".model-cache-v10",
-            base / ".model-cache-v9",
-        ])
-
-    user_hf = Path.home() / ".cache/huggingface"
-    if user_hf.is_dir():
-        search_roots.append(user_hf)
+    """Never silently replace an explicit missing model."""
+    cache = os.environ.get("VTLS_MODEL_CACHE") or os.environ.get("HF_HUB_CACHE")
+    search_roots = [Path(cache) if cache else local_cache_root()]
 
     dense_cfg = CONFIG["models"]
     dense_snap = _find_hf_snapshot(search_roots, dense_cfg["dense"], dense_cfg["dense_revision"])

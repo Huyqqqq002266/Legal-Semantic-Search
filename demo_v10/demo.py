@@ -1,4 +1,4 @@
-"""Core v10-candidate.3 runtime: bundle pinning, BM25S, VectorRuntime, proof verification, and envelope."""
+"""Core v10-candidate.4 runtime: bundle pinning, BM25S, VectorRuntime, proof verification, and envelope."""
 from __future__ import annotations
 
 from collections import Counter
@@ -50,7 +50,7 @@ failure: str | None = None
 
 
 def _build_sanction_carriers(consumer, mapping: list[dict]) -> dict[str, list[str]]:
-    """Build dynamic NĐ168 Điều 6/7 sanction/deduction carrier mapping for v10-candidate.3."""
+    """Build dynamic NĐ168 Điều 6/7 sanction/deduction carrier mapping for v10-candidate.4."""
     result: dict[str, list[str]] = {}
     for row in mapping:
         if row["law_id"] != "168/2024/NĐ-CP":
@@ -98,7 +98,7 @@ def initialize(load_models: bool = True, bundle_dir: Path | str | None = None):
             or consumer.manifest.get("dataset_version") != CONFIG["dataset_version"]
             or state["manifest"].get("index_version") != CONFIG["index_version"]
         ):
-            raise ValueError("Corpus, projection hoặc mapping BM25 không đúng binding v10-candidate.3.")
+            raise ValueError("Corpus, projection hoặc mapping BM25 không đúng binding v10-candidate.4.")
 
         sources = []
         for entry in CONFIG["sources"]:
@@ -312,7 +312,8 @@ def search(payload: Request):
         "reserve_dense": payload.reserve_dense,
         "evidence_rerank": payload.evidence_rerank,
         "executed_profile": (
-            trace["profile"] if payload.evidence_rerank else ("reserve-dense-top4" if payload.reserve_dense else "original")
+            trace["profile"] if payload.evidence_rerank else ("reserve-dense-top4" if payload.reserve_dense else
+            ("semantic-v5-rrf60-dense4" if payload.mode.startswith("hybrid") else "original"))
         ),
         "dataset_version": catalog["dataset_version"],
         "index_version": catalog["index_version"],
@@ -399,6 +400,9 @@ def material(record_id: str):
                             "text_ref": f"objects/{owner['text_sha256']}",
                         },
                     ))
+    if detail["record_type"] == "table-retrieval.v1" and allowed:
+        from table_notes import exact_notes
+        allowed.extend(exact_notes(record, allowed, active.state["consumer"].root))
     return detail, allowed
 
 

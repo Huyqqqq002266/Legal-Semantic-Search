@@ -1,4 +1,4 @@
-"""Normalization envelope for all 5 v10-candidate.3 record types and safe image resolution."""
+"""Normalization envelope for all 5 v10-candidate.4 record types and safe image resolution."""
 from __future__ import annotations
 
 import hashlib

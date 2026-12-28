@@ -1,6 +1,7 @@
-"""Dense BGE-M3 and Cross-Encoder Reranker runtime for v10-candidate.3 (2,824 records)."""
+"""Dense BGE-M3 and Cross-Encoder Reranker runtime for v10-candidate.4 (2,830 records)."""
 from __future__ import annotations
 
+from contextvars import ContextVar
 import json
 from hashlib import sha256
 import logging
@@ -15,6 +16,7 @@ from api_errors import public_detail
 
 VECTOR_MODES = ("dense", "hybrid", "hybrid_rerank")
 PROBE = "Người điều khiển xe phải giữ khoảng cách an toàn như thế nào?"
+card_pool_trace_var: ContextVar[dict | None] = ContextVar("card_pool_trace", default=None)
 
 
 def _read_jsonl(path: Path) -> list[dict]:
@@ -248,7 +250,7 @@ class VectorRuntime:
         try:
             started = perf_counter()
             if not dense_dir.is_dir() or not (dense_dir / "dense_manifest.json").is_file():
-                raise FileNotFoundError("Chưa có thư mục dense/ khớp v10-candidate.3.")
+                raise FileNotFoundError("Chưa có thư mục dense/ khớp v10-candidate.4.")
 
             # Keep HF_HOME isolated under .runtime/v10/hf-home so sitecustomize.py never blocks writes
             hf_home = state_dir() / "hf-home"
@@ -380,18 +382,101 @@ class VectorRuntime:
             return scoped(res["results"])[:top_k], None
 
         pool_size = len(state["mapping"]) if has_filter else max(top_k, 10)
-        res = hf.search_hybrid_rrf(self.adapter, state, dense, encoder, query, top_k=count, rrf_pool_k=pool_size, rrf_k=rrf_k)
-        pool = scoped(res["rrf_top_pool"])
+        from intent import understand, fuse
+        from legal_match import assess_record_fit, is_reserve_mismatch
+
+        rerank_pool_n = int(os.environ.get("VTLS_RERANK_POOL", "10"))
+        card_pool_depth = int(os.environ.get("VTLS_CARD_POOL_DEPTH", "60"))
+        use_legal_match = os.environ.get("VTLS_LEGAL_MATCH", "1") != "0"
+        use_reserve_filter = os.environ.get("VTLS_RESERVE_FILTER", "1") != "0"
+        use_hybrid_demote = os.environ.get("VTLS_HYBRID_DEMOTE", "1") != "0"
+        reserve_n = 0 if has_filter else int(os.environ.get("VTLS_RRF_RESERVE", "4"))
+        view_weight = float(os.environ.get("VTLS_VIEW_WEIGHT", "1.0"))
+        rerank_batch = int(os.environ.get("VTLS_RERANK_BATCH", "4"))
+
+        def retrieve(text):
+            return hf.search_hybrid_rrf(self.adapter, state, dense, encoder, text,
+                                        top_k=count, rrf_pool_k=None, rrf_k=rrf_k)["rrf_top_pool"]
+
+        facts = understand(query)
+        original = retrieve(query)
+        views = facts["views"][-1:]
+        frames = state["consumer"].frames
+
+        def _skip_reserve(row):
+            if not use_reserve_filter:
+                return False
+            fr = frames.get(row["record_id"])
+            if not fr:
+                return False
+            bad, _ = is_reserve_mismatch(facts, row, fr["record"])
+            return bad
+
+        # Keep native filtered order when reserving from a global Dense list would
+        # replace an in-scope result with a record outside the selected document.
+        pool = scoped(fuse(original, [retrieve(t) for t in views], view_weight, reserve_n, skip_reserve=_skip_reserve if reserve_n else None))
+        # Demote provably mismatched records only within the top candidate window
+        # (fast <10ms, covers max top_k / rerank pool / card pool cleanly).
+        if use_hybrid_demote and pool:
+            window_n = min(len(pool), max(60, rerank_pool_n, card_pool_depth))
+            head = pool[:window_n]
+            good_rows, bad_rows = [], []
+            for row in head:
+                if _skip_reserve(row):
+                    bad_rows.append(row)
+                else:
+                    good_rows.append(row)
+            if bad_rows:
+                pool = [dict(row, rank=i) for i, row in enumerate(good_rows + bad_rows + pool[window_n:], 1)]
+        from legal_match import direct_first
+        if use_legal_match:
+            pool = direct_first(pool[:60],frames,facts)+pool[60:]
+        card_pool_trace = {
+            "rrf_top20": [
+                {"record_id": h["record_id"], "rrf_rank": h["rank"], "dense_rank": h["dense_rank"], "bm25_rank": h["bm25_rank"]}
+                for h in pool[:card_pool_depth]
+            ],
+            "dense_top20": [
+                {"record_id": h["record_id"], "rrf_rank": h["rank"], "dense_rank": h["dense_rank"], "bm25_rank": h["bm25_rank"]}
+                for h in sorted(pool, key=lambda x: x["dense_rank"])[:card_pool_depth]
+            ],
+        }
+        card_pool_trace_var.set(card_pool_trace)
         if mode == "hybrid" or not pool:
             return pool[:top_k], None
 
-        candidates = pool[:10]
-        scored = hf.rerank_rrf_candidates(state, self.reranker, query, candidates, top_k=len(candidates))
+        candidates = pool[:max(top_k, rerank_pool_n)]
+        scored = hf.rerank_rrf_candidates(state, self.reranker, query, candidates, top_k=len(candidates), batch_size=rerank_batch)
         if len(scored["results"]) != len(candidates):
             raise ValueError("Reranker trả sai số lượng ứng viên Hybrid.")
+        if use_legal_match:
+            adjusted = []
+            for hit in scored["results"]:
+                fr = frames.get(hit["record_id"])
+                delta, tags = assess_record_fit(facts, hit, fr["record"]) if fr else (0.0, [])
+                adjusted.append({
+                    **hit,
+                    "model_rank": hit["rank"],
+                    "match_adjustment": delta,
+                    "decision_score": hit["reranker_logit"] + delta,
+                    "match_reasons": tags,
+                })
+            adjusted.sort(key=lambda x: (-x["decision_score"], x["model_rank"]))
+            final_reranked = [{**row, "rank": i} for i, row in enumerate(adjusted, 1)]
+        else:
+            final_reranked = scored["results"]
+        if use_legal_match:
+            final_reranked = direct_first(final_reranked,frames,facts)
         trace = {
             "candidate_mode": "hybrid",
             "candidate_depth": len(candidates),
+            "legal_match_enabled": use_legal_match,
+            "reserve_filter_enabled": use_reserve_filter,
+            "hybrid_demote_enabled": use_hybrid_demote,
+            "card_pool_depth": card_pool_depth,
+            "rerank_batch_size": rerank_batch,
             "hybrid_candidate_ids": [hit["record_id"] for hit in candidates],
+            "rrf_top20": card_pool_trace["rrf_top20"],
+            "dense_top20": card_pool_trace["dense_top20"],
         }
-        return (scored["results"] + pool[len(candidates):])[:top_k], trace
+        return (final_reranked + pool[len(candidates):])[:top_k], trace

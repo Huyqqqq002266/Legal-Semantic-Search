@@ -1,149 +1,105 @@
-# Vietnamese Traffic Legal Semantic Search
+# Cài và mở Vietnamese Traffic Legal Semantic Search
 
-Tra cứu pháp luật giao thông bằng câu hỏi tiếng Việt. **Project 2: BM25, Dense, Hybrid và Reranker**, đánh giá chất lượng truy hồi và độ trễ.
+Bản Simple v10-candidate.5, bộ dữ liệu .4, 2.830 bản ghi từ 7 văn bản tại 01/01/2025. Đây là demo local phục vụ Project 2.
 
-**Demo chính: v10-candidate.3, 2.824 bản ghi từ 7 nguồn, snapshot 01/01/2025.** Người dùng chấp nhận mốc demo để bàn giao ngày 18/12/2026. Dữ liệu và nhãn giữ trạng thái rà soát thật; đây là demo học thuật, không phải dịch vụ cập nhật luật hiện hành.
+## Khi đã cài xong
 
-## Mở demo hằng ngày
+Nhấp đúp **Mo_Demo.cmd** hoặc chạy `.\Mo_Demo.cmd` từ PowerShell ở gốc repository. Mở http://127.0.0.1:8536/. Đợi từng phương pháp sẵn sàng trước khi so sánh. Dừng bằng Ctrl+C tại cửa sổ đã mở server. Muốn tự mở trình duyệt, thêm `--no-browser`. Nếu cổng bận, đừng tắt tiến trình khác. Chọn cổng trống như `.\Mo_Demo.cmd --port 8540`.
 
-Sau khi chuẩn bị một lần, nhấp đúp **Mo_Demo.cmd**, hoặc chạy tại thư mục gốc:
+## 1. Chuẩn bị máy
+
+- Đã thử trên Windows x64 26H2 build 26300, Intel i5-12450HX, 12 luồng, khoảng 12 GB RAM, Python 3.11.9 x64. Nên dùng 16 GB RAM trở lên và chỉ mở một bộ mô hình. Máy kiểm có thời điểm dùng trên 90% RAM.
+- Dành ít nhất 10 GB trống cho ZIP, giải nén, cache model, venv và tệp tạm. Model khoảng 4,59 GB, dữ liệu tìm kiếm 178 MB và venv khoảng 1,03 GB, chưa tính cache pip.
+- Cần mạng ở lần đầu để cài wheel và tải model nếu chưa có sẵn. Không cấp quyền quản trị hay tắt chính sách hệ thống. Nếu Windows chặn Torch, dùng máy được phép chạy.
+- Mở PowerShell bằng tài khoản người dùng. Kiểm `py -3.11 -V`. Nếu Python Launcher không thấy Python, thay `py -3.11` bằng toán tử `&` và đường dẫn tuyệt đối tới python.exe 3.11 x64, ví dụ `& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe"`.
+
+## 2. Lấy mã và ba gói ngoài Git
+
+Lấy bản Git `integration/v10-final-8536` đã tích hợp Simple cùng kết quả cuối kỳ, hoặc bản xuất từ đúng commit do nhóm bàn giao. Kiểm `git rev-parse HEAD` nếu dùng Git. Không dùng HEAD lịch sử `8b49508` hay trộn mã với ZIP nguồn Bước 2. Mở PowerShell tại gốc chứa `Mo_Demo.cmd` và [manifest gói](../config/v105-packages.json). Dùng đường dẫn ngắn.
+
+Nhận ba ZIP qua kênh được cấp quyền ở [mục lục](DRIVE_INDEX.md). Chưa có URL tải cuối. Đặt cùng thư mục, không giải nén thủ công. Trình cài sẽ kiểm SHA-256, CRC và hash tệp.
+
+| ZIP | Nội dung |
+|---|---|
+| vtls-bundle-v10-004.zip | Corpus, chỉ mục BM25, mapping, bằng chứng và ảnh |
+| vtls-dense-v10-004.zip | Vector BGE-M3, mapping và manifest |
+| vtls-evaluation-dev54-v105.zip | Nhãn, scorer, log HTTP Variant C và kết quả khóa cho giao diện |
 
 ```powershell
-.\Mo_Demo.cmd
+$packs = 'D:\VTLS packages'
+$files = (Get-Content -Raw config/v105-packages.json | ConvertFrom-Json).packages
+foreach ($entry in $files.PSObject.Properties) {
+  $actual = (Get-FileHash -LiteralPath (Join-Path $packs $entry.Name) -Algorithm SHA256 -ErrorAction Stop).Hash
+  if ($actual -ne $entry.Value.sha256) { throw "Sai SHA-256 $($entry.Name)" }
+}
 ```
 
-Mở **http://127.0.0.1:8531/** và chờ trạng thái từng mode. Giữ terminal chạy, dùng **Ctrl+C** tại terminal đó để dừng. Đổi cổng bằng `.\Mo_Demo.cmd --port 8532`; launcher không dừng dịch vụ khác để chiếm cổng.
+## 3. Cài thư viện và tài nguyên
 
-`Mo_Demo_V10.cmd` mở cùng bản. Baseline v9 giữ tại `demo_v9/` và `Mo_Demo_V9.cmd` (8530); prototype v6 giữ nguyên. Không dùng lệnh Streamlit của prototype để mở v10.
-
-## Chuẩn bị lần đầu trên Windows
-
-### 1. Mã nguồn và Python
+Dùng thư mục gốc của mã Simple. Không kích hoạt venv cũ. Khi lệnh báo lỗi, dừng bước tương ứng và kiểm log trước khi tiếp tục.
 
 ```powershell
-git clone https://github.com/Huyqqqq002266/Legal-Semantic-Search.git
-Set-Location .\Legal-Semantic-Search
-py -3.11 -m venv .venv-v10
+py -3.11 -I -m venv .venv-v10
 $py = '.\.venv-v10\Scripts\python.exe'
-& $py -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
-& $py -m pip install -r demo_v9/portable/requirements-runtime.lock.txt
-& $py -m pip check
+& $py -I -m pip --isolated install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.14.1 --no-deps
+& $py -I -m pip --isolated install --only-binary=:all: -r requirements-v105-win-py311.txt
+& $py -I -m pip check
+& $py -I -B -c "import torch, transformers, bm25s, fastapi; print(torch.__version__, torch.ones(2)+1)"
+& $py -I -X utf8 -B scripts/install_v105.py --packages $packs
+& $py -E -s -X utf8 -B demo_v10/verify.py
 ```
 
-Nếu đã có repo, giữ thay đổi cá nhân trước khi chuyển sang main/cập nhật; không reset hoặc xóa worktree đang làm. Có thể đặt `VTLS_PYTHON` trỏ tới môi trường đang chạy được. Alias Mo_Demo.cmd nhận `.venv-v10`; launcher gốc còn hỗ trợ các venv cũ và `py -3.11`. Không cần kích hoạt venv hoặc chạy quản trị.
+Kết quả mong đợi gồm `No broken requirements found.`, Torch CPU, 2.830 bản ghi và Dense [2830, 1024]. Bộ cài xác minh ZIP trước khi giải nén, kiểm từng tệp, bỏ qua tệp trùng byte và dừng nếu đích đã có nội dung khác. Khi cài lại dùng cùng lệnh. Không sao chép venv giữa hai máy.
 
-Lock trên là runtime được bàn giao cho v9/v10, với Torch 2.14.1+cpu và model pin dưới đây. Nếu cài lỗi, giữ log để kiểm môi trường, không tự đổi phiên bản model.
+Nếu máy nhận không có mạng, cần wheelhouse đã chuẩn bị cho Windows x64 CPython 3.11, gồm Torch CPU đúng phiên bản. Chạy `& $py -I -m pip install --no-index --find-links 'D:\wheels' -r requirements-v105-win-py311.txt` thay cho hai lệnh tải. Bộ bàn giao này không kèm wheelhouse.
 
-### 2. Hai ZIP dữ liệu
+## 4. Chuẩn bị model một lần
 
-Tải vào `artifacts/v10/` trong repo:
+Chọn một cách. Đích mặc định là `.model-cache-v10` trong thư mục ứng dụng. Script kiểm SHA-256 theo config/v105-assets.json, chỉ lấy tệp thiếu, từ chối ghi đè tệp sai. Không cần tài khoản trong mã.
 
-| Gói | SHA-256 |
-| --- | --- |
-| vtls-step7-bundle-v10-003.zip (tài liệu/gói nội bộ trên Drive) | `8f5ed682c7192619eb4032092f4206508454dfa706702b458ff771215f849566` |
-| vtls-step7-dense-v10-003.zip (tài liệu/gói nội bộ trên Drive) | `d27e5949026fdb08e5325d52098657a3d000f4df11bd5b4bff8b2d37fd83b02b` |
+**Có mạng** — tải trực tiếp các tệp công khai từ Hugging Face theo đúng revision.
 
 ```powershell
-& $py -B scripts/prepare_demo_v10.py --bundle-zip artifacts/v10/vtls-step7-bundle-v10-003.zip --dense-zip artifacts/v10/vtls-step7-dense-v10-003.zip
+& $py -I -X utf8 -B scripts/prepare_v105_models.py --download
 ```
 
-Bộ chuẩn bị kiểm checksum trước khi giải nén vào `staging/huy-step7-bundle-v10-003/`, hỗ trợ dấu phân cách Windows trong ZIP Dense, từ chối traversal/trùng tên, không ghi đè bundle hiện có hoặc xây lại vector. Đây là dữ liệu sinh cục bộ, không đưa vào Git. Có bundle đúng bản ở nơi khác thì mở với `--bundle-dir 'D:\duong-dan\bundle'`.
-
-### 3. Model
-
-Nếu đã có cache đúng revision, mở với `--model-cache 'D:\duong-dan\cache'`. Nếu chưa có, tải một lần qua mạng:
+**Ngoại tuyến** — khi đã có cache hợp lệ, trỏ đến thư mục hub chứa `models--BAAI--bge-m3` và `models--BAAI--bge-reranker-v2-m3`. Mang theo cả blobs nếu hub dùng symlink.
 
 ```powershell
-& $py scripts/setup_v10_models.py --cache .model-cache-v10
+& $py -I -X utf8 -B scripts/prepare_v105_models.py --from-hub 'D:\HF cache\hub'
 ```
 
-| Thành phần | Model / revision |
-| --- | --- |
-| Dense | BAAI/bge-m3 — `5617a9f61b028005a4858fdac845db406aefb181` |
-| Reranker | BAAI/bge-reranker-v2-m3 — `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e` |
-| Hybrid | Reciprocal Rank Fusion, k=60 |
-
-Khởi động/truy vấn demo chạy offline; chỉ lệnh tải model cần mạng. Không commit cache. Nếu gặp WinError 4551, cần xử lý môi trường Windows chặn DLL; launcher không thay chính sách bảo mật hoặc fallback ngầm sang BM25.
-
-### 4. Kiểm tra và mở
+**Kiểm và chạy** — lệnh kiểm không tải. Nếu dùng cache riêng, truyền `--cache` cho script và đặt `$env:VTLS_MODEL_CACHE` thành cùng đường dẫn tuyệt đối trước khi mở demo. Đường dẫn tương đối khi mở bằng launcher được tính từ gốc ứng dụng.
 
 ```powershell
-& $py -B demo_v10/verify.py
+& $py -I -X utf8 -B scripts/prepare_v105_models.py
 .\Mo_Demo.cmd
 ```
 
-Verifier kiểm source manifest, consumer, corpus/BM25 và binding Dense 2824 × 1024; không đo độ chính xác hoặc suy luận model. Thiếu Dense/cache hay không nạp được model thì mode tương ứng trả **503 MODE_UNAVAILABLE**, BM25 vẫn độc lập.
-
-## Demo thể hiện những gì?
-
-- **Tra cứu:** bốn mode, Top-K **3–10**, lọc 7 văn bản và 5 loại bản ghi.
-- **Thẻ trả lời:** trích đoạn có nguồn theo từng vế, điều kiện và phần còn thiếu. Căn cứ bổ sung ngoài Top-K được ghi riêng, không đổi hạng truy hồi gốc.
-- **Đọc căn cứ:** nguyên văn, ngữ cảnh cha, nội dung bắt buộc đọc kèm, bảng/ảnh biển báo, mở nguồn và sao chép trích dẫn.
-- **So sánh:** cùng câu hỏi, Top-K, bộ lọc, corpus và cấu hình. Không so trực tiếp điểm BM25/cosine/RRF/Cross-Encoder vì khác thang đo.
-- **Thử nghiệm:** tùy chọn mở rộng pool 12 RRF + tối đa 6 Dense; phải phân biệt với cấu hình gốc.
-
-Hạng 1 có thể sai. Trạng thái full của bộ ghép không phải nhãn người rà xác nhận. Có một phần căn cứ thì hiển thị phần đó và nêu phần thiếu.
-
-## Dữ liệu
-
-| Nguồn | Bản ghi |
-| --- | ---: |
-| Luật 36/2024/QH15 | 744 |
-| NĐ168/2024/NĐ-CP | 877 |
-| Luật Đường bộ 35/2024/QH15 | 256 |
-| NĐ165/2024/NĐ-CP | 81 |
-| TT38/2024/TT-BGTVT | 48 |
-| TT51/2024/TT-BGTVT và QCVN 41:2024/BGTVT | 463 |
-| TT35/2024/TT-BGTVT | 355 |
-| **Tổng** | **2.824** |
-
-Các loại: chunk.v1, source-retrieval.v1, table-retrieval.v1, qcvn-sign-entry.v1, annex-structured-rule.v1. Số bản ghi không phải số điều luật hay chứng nhận bao phủ toàn văn. Nội dung khác mốc snapshot giữ cảnh báo thời kỳ áp dụng.
-
-## Đánh giá Project 2
-
-Chất lượng dưới đây tính trên **12 câu Dev thuộc 7 nguồn và 54 qrels được AI rà kỹ thuật**, chưa được người rà pháp lý xác nhận. Còn 15 thành phần pending bị loại khỏi mẫu số, 42 Dev chưa có nhãn rà trong gói. Độ trễ tính trên 54 yêu cầu/mode, gồm ghép thẻ và cả lỗi.
-
-| Mode | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | p95 HTTP |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| BM25 | 0,3217 | 0,4490 | 0,6389 | 0,4101 | 191 ms |
-| Dense | 0,3477 | **0,5464** | 0,5794 | 0,4731 | 1,06 giây |
-| Hybrid | 0,4102 | 0,5297 | 0,6627 | **0,5099** | 590 ms |
-| Reranker | **0,4269** | 0,4741 | **0,8056** | 0,5086 | 25,79 giây |
-
-Hybrid hơn BM25 **8,07 điểm phần trăm Recall@10** trên mẫu này. Dense có Recall@10 cao nhất; Reranker có MRR cao nhất. Trong 216 lượt, 215 thành công; Q042/Reranker trả 504 sau 30,42 giây. Không quy các số này thành độ chính xác toàn bộ 180 câu hoặc câu bất kỳ.
-
-Hùng ZIP 17/12 (tài liệu/gói nội bộ trên Drive) và Long ZIP 17/12 (tài liệu/gói nội bộ trên Drive) giữ trên Drive theo quyền truy cập hiện có; không sao raw log/nhãn riêng tư lên repo công khai. Tải Long ZIP vào artifacts/evaluation rồi tính lại:
+Launcher bật chế độ offline. Trong PowerShell thứ hai, kiểm bốn trạng thái `ready`.
 
 ```powershell
-& $py scripts/evaluate_v10_handoff.py --handoff-zip artifacts/evaluation/Long-20261217.zip
+(Invoke-RestMethod 'http://127.0.0.1:8536/api/status').modes
 ```
 
-Bộ 180 câu chia Dev54/Test126 theo nhóm ý định. Test đã dùng chẩn đoán ở phiên trước, không còn là test mù độc lập. Bộ 100 câu cũ và 15 ca biên giữ riêng. Không đưa qrels vào đường runtime để lookup đáp án.
+## 5. Kiểm nhanh và tái tính điểm
 
-## Mã nguồn và tài liệu
+Chọn Tra cứu, hỏi về biển P.103a và mở Đọc căn cứ. Chuyển qua So sánh & đánh giá, chọn gợi ý vượt tốc độ rồi chạy so sánh. Dev54 dùng nhãn có người rà với AI hỗ trợ. Test126 đã dùng chẩn đoán. Không suy độ chính xác pháp lý từ thứ hạng.
 
-| Đường dẫn | Vai trò |
-| --- | --- |
-| demo_v10/ | Demo chính, UI mới nhất, API/worker/truy hồi/ghép căn cứ |
-| demo_v9/, v6_demo/ | Baseline/prototype để đối chiếu và rollback |
-| src/, schemas/, scripts/ | Pipeline, schema và công cụ |
-| docs/PROJECT_STATUS.md | Trạng thái hiện hành, phạm vi kiểm chứng |
-| docs/DRIVE_INDEX.md | Mục lục tài liệu và gói bàn giao trên Drive |
-| docs/IMPLEMENTATION_V10.md | Phụ lục triển khai cho BRD/SRS/SDD/DDD/nguồn |
-| docs/archive/ | Bàn giao v9 đã công khai trước đây, giữ làm lịch sử |
-
-Tổng quan Drive (tài liệu/gói nội bộ trên Drive) · Hướng dẫn chạy (tài liệu/gói nội bộ trên Drive) · Đánh giá (tài liệu/gói nội bộ trên Drive) · Phụ lục triển khai (tài liệu/gói nội bộ trên Drive)
-
-## Kiểm thử và giới hạn
+Để tái tính Variant C (8534) từ log, ở gốc ứng dụng chạy lệnh sau với đích chưa tồn tại. Không chạy mô hình.
 
 ```powershell
-& $py -B -m unittest discover -s demo_v10/tests -v
+.\.venv-v10\Scripts\python.exe -I -X utf8 -B scripts/replay_v105.py --out .runtime/replay-local-001
 ```
 
-Bộ kiểm v10 đầy đủ cần artifact và cache model. Hosted CI kiểm source, baseline, archive guards và fixture không cần weights; CI xanh không thay kiểm bốn model thật hay trình duyệt trên máy trình bày. Bằng chứng Windows Hùng giữ nguyên cả lượt timeout. Demo hiện dùng adapter bundle, BM25S và cosine NumPy cục bộ, không phải Qdrant live.
+Để tái tính [lượt nghiệm thu riêng 8536](evaluation/v105-final/README.md), cần gói nghiệm thu. Xem [phương pháp và giới hạn](evaluation/V10_SUMMARY.md). Tệp log nằm trong .runtime/v105/dev54-http.jsonl và tài nguyên dashboard trong evaluation/v105/display.
 
-Corpus vẫn experimental, applicability=pending_review, release_eligible=false. Mốc demo không biến thành xác minh pháp lý. Raw, artifact và model pin giữ bất biến; không đưa venv/cache/database vào Git.
+## 6. Xử lý lỗi
 
-## Nhận gói nội bộ
+Bản hướng dẫn Variant C cũ trong ZIP được kiểm hash và lưu riêng ở `.runtime/v105/history/V10_SUMMARY.md`. Hướng dẫn hiện hành trong Git được giữ nguyên. Nếu bản lưu riêng bị lỗi hash, kiểm lại ở thư mục sạch.
 
-Liên kết tải ZIP và tài liệu nhóm được quản lý trên Drive theo quyền truy cập hiện có. Nhận đúng tên gói và kiểm checksum ghi trong hướng dẫn; không cần thay quyền chia sẻ hoặc công khai ZIP để chạy demo.
+- Launcher ưu tiên VTLS_PYTHON, sau đó .venv-v10, .venv-v6-model, .venv-stage1, .venv. Mở cửa sổ PowerShell mới nếu biến VTLS_ hoặc HF_HUB_CACHE cũ trỏ nhầm dữ liệu. Không dùng cache cá nhân mặc định để chữa lỗi lệch revision.
+- Các tệp tìm kiếm phải nằm dưới .runtime/v105/bundle với dataset, bm25, dense cùng cấp. Bản triển khai mới không cần thư mục staging. Nếu SHA sai, đối chiếu gói, dùng đích mới và không sửa manifest.
+- Kiểm BGE-M3 `5617a9f61b028005a4858fdac845db406aefb181` và BGE Reranker v2 M3 `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e`. Tên thư mục snapshot phải chính xác. Nếu tệp hỏng, chuẩn bị lại ở đích sạch. Không dùng latest.
+- 503 báo phương pháp chưa hoạt động. Kiểm log nạp và cache. 504 do hết thời gian chờ hoặc xử lý. Với worker đã dừng, đợi nạp lại. Hạn truy vấn Simple 90 giây, khác fixture TC-11 30 giây. Khi thiếu RAM, đóng các phiên model trùng do chính mình mở.
+- Nếu chỉ thiếu bảng điểm, kiểm ZIP Dev54 và đường dẫn VTLS_EVAL_DIR. Không lấy bộ nhãn khác thay thế. Đừng sửa byte trong demo_v10 hoặc evaluation/v105 bằng công cụ chuyển xuống dòng.

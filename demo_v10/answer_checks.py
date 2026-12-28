@@ -21,7 +21,7 @@ def check(query, answer):
         if not driver_age(q) and "tuoi toi da cua nguoi lai" in value:
             removed.append("Tuổi trẻ được chở không phải tuổi tối đa của người lái xe")
             continue
-        if dat_requirements(q) and not learning_format(q) and re.search(r"hinh thuc tap trung|dao tao tu xa|tu hoc co huong dan", value):
+        if dat_requirements(query) and not learning_format(q) and re.search(r"hinh thuc tap trung|dao tao tu xa|tu hoc co huong dan", value):
             removed.append("Hình thức học không trả lời số km, số giờ hoặc phiên DAT")
             continue
         parts.append(part)
@@ -33,7 +33,7 @@ def check(query, answer):
     ]:
         if re.search(pattern, q) and not re.search(evidence, combined):
             missing.append(label)
-    for need in dat_requirements(q):
+    for need in dat_requirements(query):
         expected = "km" if "km" in need else "giờ" if "Số giờ" in need else None
         covered = (
             any(
@@ -67,6 +67,8 @@ def check(query, answer):
             else "Chưa đối chiếu được trích đoạn trực tiếp cho các phần được hỏi."
         )
     final = result(status, message, parts, missing)
+    if "requirements" in answer:
+        final["requirements"] = answer["requirements"]
     final["question_parts"] = split_facets(query)
     final["removed_inapplicable_count"] = len(removed)
     return final

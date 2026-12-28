@@ -1,20 +1,32 @@
 {
-  "demo_build": "vtls-demo-v10.candidate.3",
-  "targets": 2824,
-  "dataset_version": "vtls-step7-verified-bundle.v10-candidate.3",
-  "index_version": "vtls-bm25s-step7.v10-candidate.3",
-  "dense_version": "vtls-dense-bge-m3-step7.v10-candidate.3",
-  "dense_row_order_sha256": "f6e80d77660df9be58d4d0f84f6122d37647e57aa849acbe25d4947d5929be48",
+  "demo_build": "vtls-demo-v10.candidate.5-simple",
+  "targets": 2830,
+  "dataset_version": "vtls-step7-verified-bundle.v10-candidate.4",
+  "index_version": "vtls-bm25s-step7.v10-candidate.4",
+  "dense_version": "vtls-dense-bge-m3-step7.v10-candidate.4",
+  "dense_row_order_sha256": "ee27e8038b7fa81f169acb7722d4f484d08c05e2a274edf4392952830aaacbed",
   "snapshot": "2025-01-01",
   "experimental": true,
   "release_eligible": false,
   "applicability": "pending_review",
   "origin": "agent_review",
-  "default_port": 8531,
-  "protected_ports": [8515, 8524, 8525, 8526, 8529, 8530],
+  "default_port": 8536,
+  "protected_ports": [
+    8515,
+    8524,
+    8525,
+    8526,
+    8529,
+    8530,
+    8532,
+    8533,
+    8531,
+    8534,
+    8535
+  ],
   "pinned_sha256": {
-    "dataset/candidate_manifest.json": "2979da70ad465bca9be0f26573b70648b05ae8c2eb9cd113365ab702bee4bb50",
-    "bm25/index_manifest.json": "3e95ea60b8036eb531ac6a91a1a3651dbe322c851cc5e97fb3a7efa3dcc6513e"
+    "dataset/candidate_manifest.json": "6a2dbcbd1d6de97f28e07c48016cb528d5bd039b2b91b64d44a0bad11996b532",
+    "bm25/index_manifest.json": "14d0d84c9405ee6c339e24db5d6459adc30905bb2ba1e489c03935a61bb189d9"
   },
   "models": {
     "dense": "BAAI/bge-m3",
@@ -53,7 +65,7 @@
       "source_id": "SRC-001",
       "law_id": "36/2024/QH15",
       "title": "Luật Trật tự, an toàn giao thông đường bộ",
-      "expected_count": 744
+      "expected_count": 745
     },
     {
       "source_id": "SRC-002",
@@ -65,7 +77,7 @@
       "source_id": "SRC-003",
       "law_id": "35/2024/QH15",
       "title": "Luật Đường bộ",
-      "expected_count": 256
+      "expected_count": 260
     },
     {
       "source_id": "SRC-004",
@@ -89,18 +101,38 @@
       "source_id": "SRC-007",
       "law_id": "35/2024/TT-BGTVT",
       "title": "Thông tư 35/2024/TT-BGTVT — Đào tạo, sát hạch, cấp giấy phép lái xe",
-      "expected_count": 355
+      "expected_count": 356
     }
   ],
   "modes": {
-    "bm25": {"phase": "loading"},
-    "dense": {"phase": "loading"},
-    "hybrid": {"phase": "loading"},
-    "hybrid_rerank": {"phase": "loading"}
+    "bm25": {
+      "phase": "loading"
+    },
+    "dense": {
+      "phase": "loading"
+    },
+    "hybrid": {
+      "phase": "loading"
+    },
+    "hybrid_rerank": {
+      "phase": "loading"
+    }
   },
   "search": {
-    "ui_top_k": [3, 4, 5, 6, 7, 8, 9, 10],
-    "api_top_k": [1, 20],
+    "ui_top_k": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "api_top_k": [
+      1,
+      20
+    ],
     "default_top_k": 10,
     "rrf_k": 60,
     "evidence_rerank_profile": "evidence-pool18.v3-top60",

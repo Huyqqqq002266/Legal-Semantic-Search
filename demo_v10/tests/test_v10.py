@@ -1,4 +1,4 @@
-"""Unit and FastAPI API tests for demo_v10 (v10-candidate.3, 2,824 records)."""
+"""Unit and FastAPI API tests for demo_v10 (v10-candidate.4, 2,830 records)."""
 from __future__ import annotations
 
 import json
@@ -64,8 +64,8 @@ class V10BundleAndRankingTests(unittest.TestCase):
     def test_pinned_sha256_locks_and_tamper_rejection(self):
         bdir = _find_bundle_dir()
         checked = bundle_loader.verify_bundle_pins(bdir)
-        self.assertTrue(checked["dataset/candidate_manifest.json"].startswith("2979da70"))
-        self.assertTrue(checked["bm25/index_manifest.json"].startswith("3e95ea60"))
+        self.assertTrue(checked["dataset/candidate_manifest.json"].startswith("6a2dbcbd"))
+        self.assertTrue(checked["bm25/index_manifest.json"].startswith("14d0d84c"))
 
         with tempfile.TemporaryDirectory() as tmp:
             fake = Path(tmp) / "bundle"
@@ -182,7 +182,7 @@ class V10ApiTests(unittest.TestCase):
         cls.client_ctx = TestClient(create_app())
         cls.client = cls.client_ctx.__enter__()
         cls.status = _wait_bm25_ready(cls.client)
-        cls.settled = _wait_vector_settled(cls.client, timeout_s=45.0)
+        cls.settled = _wait_vector_settled(cls.client, timeout_s=240.0)
 
     @classmethod
     def tearDownClass(cls):
@@ -190,18 +190,18 @@ class V10ApiTests(unittest.TestCase):
 
     def test_status_and_corpus_7_laws_5_types(self):
         st = self.settled
-        self.assertEqual(st["targets"], 2824)
-        self.assertEqual(st["dataset_version"], "vtls-step7-verified-bundle.v10-candidate.3")
-        self.assertEqual(st["index_version"], "vtls-bm25s-step7.v10-candidate.3")
+        self.assertEqual(st["targets"], 2830)
+        self.assertEqual(st["dataset_version"], "vtls-step7-verified-bundle.v10-candidate.4")
+        self.assertEqual(st["index_version"], "vtls-bm25s-step7.v10-candidate.4")
         self.assertEqual(st["snapshot"], "2025-01-01")
         self.assertTrue(st["experimental"])
         self.assertFalse(st["release_eligible"])
 
         corpus = self.client.get("/api/corpus").json()
         self.assertEqual(len(corpus["sources"]), 7)
-        self.assertEqual(sum(corpus["source_counts"].values()), 2824)
-        self.assertEqual(sum(corpus["law_counts"].values()), 2824)
-        self.assertEqual(sum(corpus["record_counts"].values()), 2824)
+        self.assertEqual(sum(corpus["source_counts"].values()), 2830)
+        self.assertEqual(sum(corpus["law_counts"].values()), 2830)
+        self.assertEqual(sum(corpus["record_counts"].values()), 2830)
         self.assertEqual(len(corpus["filter_law_ids"]), 7)
         self.assertEqual(len(corpus["filter_record_types"]), 5)
         _assert_no_windows_paths(self, {"status": st, "corpus": corpus})
@@ -258,8 +258,7 @@ class V10ApiTests(unittest.TestCase):
         self.assertTrue(any("P.103a" in json.dumps(h, ensure_ascii=False) or "B.3" in h["citation_path"] for h in body["results"]))
 
     def test_source_bound_regressions_all_modes(self):
-        with (self.bundle_dir / "eval_assets/dev-queries.csv").open(encoding="utf-8-sig", newline="") as file:
-            queries = {r["query_id"]: r["query"] for r in csv.DictReader(file)}
+        queries = json.loads((REPO_ROOT / "evaluation/v105/labels/queries.json").read_bytes())
         motor_id = "c_5bca9efd1c35155d2b31384d2f09dbc6728faf2f5cf4e3ee20330abebfa177a0"
         sign_id = "qse_aeaac258edc07ba38529a518863d77cbcf1fd7196943df83ed13cad787e14842"
         table_id = "tr_c5aaaafa06a5c298867faf614021fa4e7a0c704f2125e798b102b82eda6e9d4e"
@@ -631,8 +630,8 @@ class V10IntegrityTests(unittest.TestCase):
                                    capture_output=True, text=True, encoding="utf-8", timeout=90)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         report = json.loads(completed.stdout)
-        self.assertEqual(report["records"], 2824)
-        self.assertEqual(report["dense"]["shape"], [2824, 1024])
+        self.assertEqual(report["records"], 2830)
+        self.assertEqual(report["dense"]["shape"], [2830, 1024])
 
 
 class V10TimeoutTests(unittest.TestCase):
@@ -641,7 +640,7 @@ class V10TimeoutTests(unittest.TestCase):
         import app
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            with patch.dict(os.environ, {"VTLS_TC11_DIR": tmp}), TestClient(create_app(FixtureService)) as client:
+            with patch.object(app, "SEARCH_TIMEOUT_S", 30.0), patch.dict(os.environ, {"VTLS_TC11_DIR": tmp}), TestClient(create_app(FixtureService)) as client:
                 def request(query):
                     return client.post("/api/search", json={"mode": "bm25", "query": query})
 

@@ -1,0 +1,29 @@
+{
+  "schema": "simple-deployment.v1",
+  "packages": {
+    "vtls-bundle-v10-004.zip": {
+      "bytes": 61910847,
+      "sha256": "b7b2f67074021292842cc5c304f0e0308564769ef15aad9d36c268a38e721052",
+      "version": "vtls-step7-verified-bundle.v10-candidate.4",
+      "file_count": 343,
+      "zip_members": 344,
+      "payload_bytes": 163588729
+    },
+    "vtls-dense-v10-004.zip": {
+      "bytes": 11536994,
+      "sha256": "d5466e40ee7ef11e83baf3102354949a1c5d17fa0841dbee2d2ffd5f30824f0f",
+      "version": "vtls-dense-bge-m3-step7.v10-candidate.4",
+      "file_count": 6,
+      "zip_members": 7,
+      "payload_bytes": 14409031
+    },
+    "vtls-evaluation-dev54-v105.zip": {
+      "bytes": 5035629,
+      "sha256": "ec2ba51e7c7f309a8ad770588446e8626c5488000aa62bc0c930212844a99f6d",
+      "version": "Dev54-V105-C",
+      "file_count": 50,
+      "zip_members": 51,
+      "payload_bytes": 23969591
+    }
+  }
+}

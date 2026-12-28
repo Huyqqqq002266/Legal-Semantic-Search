@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Legal Semantic Search v10 | Project 2</title>
-  <link rel="stylesheet" href="/assets/styles.css?v=v10-candidate-3">
-  <script src="/assets/app.js?v=v10-candidate-3" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=v10-candidate-5-simple-r2">
+  <link rel="stylesheet" href="/assets/simple-compare.css?v=v10-candidate-5-simple">
+  <script src="/assets/app.js?v=v10-candidate-5-simple-r3" defer></script>
+  <script src="/assets/simple-compare.js?v=v10-candidate-5-simple-r3" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -25,7 +27,7 @@
           <small>Nhóm Project 2 · 7 nguồn văn bản &amp; QCVN</small>
         </div>
       </div>
-      <span class="badge" id="status-banner">v10-candidate.3 | 2.824 bản ghi | Snapshot 2025-01-01 | experimental / pending_review</span>
+      <span class="badge" id="status-banner">v10-candidate.5-simple | 2.830 bản ghi | Snapshot 2025-01-01 | experimental / pending_review</span>
     </div>
   </header>
 
@@ -33,7 +35,7 @@
     <div class="shell">
       <div class="intro">
         <h1>Tra cứu pháp luật giao thông đường bộ</h1>
-        <p id="snapshot">Đang xác nhận gói dữ liệu v10-candidate.3…</p>
+        <p id="snapshot">Đang xác nhận gói dữ liệu v10-candidate.4…</p>
       </div>
       <nav class="tabs" aria-label="Chế độ xem" role="tablist">
         <button id="tab-search" role="tab" aria-controls="panel-search" aria-selected="true">
@@ -128,7 +130,6 @@
             <div class="controls">
               <label for="top-k">Số kết quả <select id="top-k" name="top_k"></select></label>
             </div>
-            <label class="condition-option"><input type="checkbox" id="evidence-rerank" autocomplete="off" disabled> Xếp lại theo căn cứ đã đối chiếu (mở rộng pool 12+6, trace Top-60)</label>
           </div>
           <p id="search-notice" class="form-notice" role="status" hidden></p>
         </form>
@@ -143,7 +144,7 @@
           </div>
           <div class="query-row">
             <textarea id="compare-query" rows="2" maxlength="1000" required placeholder="Nhập câu hỏi muốn so sánh"></textarea>
-            <button type="submit" class="primary">
+            <button type="submit" id="compare-submit" class="primary">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 3v18h18"/>
                 <path d="M7 16v-5"/>
@@ -153,24 +154,44 @@
               <span>Chạy so sánh</span>
             </button>
           </div>
+          <div class="examples simple-suggestions" aria-label="Câu hỏi gợi ý">
+            <span class="examples-label">Câu hỏi gợi ý:</span>
+            <button type="button" class="chip" data-suggest="Q024" disabled>Vượt tốc độ</button>
+            <button type="button" class="chip" data-suggest="Q003" disabled>Vượt đèn đỏ</button>
+            <button type="button" class="chip" data-suggest="Q013" disabled>Vi phạm trên cao tốc</button>
+            <button type="button" class="chip" data-suggest="Q107" disabled>Biển báo giao thông</button>
+          </div>
+          <p id="compare-dev54-note" class="simple-dev54-note" role="status" hidden></p>
           <div class="options-bar">
             <div class="controls">
               <label for="compare-k">Top-K <select id="compare-k"></select></label>
             </div>
-            <label class="condition-option"><input type="checkbox" id="compare-evidence-rerank" autocomplete="off" disabled> So thêm cấu hình đối chiếu căn cứ (pool 12+6, trace Top-60)</label>
           </div>
-          <p class="muted config-line">Các lượt đều dùng gói v10-candidate.3 (2.824 bản ghi), cùng câu hỏi, bộ lọc và Top-K; mode chưa sẵn sàng sẽ trả 503 MODE_UNAVAILABLE (không fallback).</p>
         </form>
-        <div id="comparison" aria-label="Kết quả so sánh"></div>
-        <section class="card benchmark" aria-labelledby="bench-title">
-          <h2 id="bench-title">Trạng thái đánh giá</h2>
-          <div id="metrics"><p class="muted">Gói v10-candidate.3 ở trạng thái experimental / pending_review; không gộp số đo đánh giá từ v9.</p></div>
-        </section>
+
+        <div id="comparison-simple" aria-label="Kết quả so sánh"></div>
+
+        <details class="card simple-drawer" id="simple-details-drawer" hidden>
+          <summary>Xem kết quả chi tiết</summary>
+          <div id="simple-details-body" class="simple-drawer-body"></div>
+        </details>
+
+        <details class="card simple-drawer" id="simple-matrix-drawer" hidden>
+          <summary>Đối chiếu thêm các căn cứ</summary>
+          <div id="simple-matrix-body" class="simple-drawer-body"></div>
+        </details>
+
+        <details class="card simple-drawer simple-bench-drawer" id="simple-benchmark-drawer">
+          <summary>Xem kết quả đánh giá thực nghiệm</summary>
+          <div id="simple-benchmark-body" class="simple-drawer-body">
+            <p class="muted">Đang tải số liệu thực nghiệm…</p>
+          </div>
+        </details>
       </section>
     </div>
 
     <footer>
-      <span>Legal Semantic Search · v10-candidate.3 · 2.824 bản ghi</span>
+      <span>Legal Semantic Search · v10-candidate.5-simple · 2.830 bản ghi</span>
       <span>Snapshot 2025-01-01 · experimental / pending_review · Chưa xác minh pháp lý.</span>
     </footer>
   </main>
