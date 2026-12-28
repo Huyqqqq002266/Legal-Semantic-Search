@@ -18,7 +18,7 @@ def read(rid):
         origin = item[0]
         role = origin.get("use", "")
         if not (
-            role in {"target", "table_cell", "table_owner"}
+            role in {"target", "table_cell", "table_owner", "table_note"}
             or role.startswith("context:")
             or (role.startswith("dependency:") and role.endswith(":text_original"))
         ):
@@ -56,7 +56,9 @@ def read(rid):
             pieces[-1].append(link)
         for part in pieces:
             units.append(dict(path=path, role=key, body=part, context=contexts if key == "target" else []))
-    if "table_owner" in grouped:
+    rec = detail["record"]
+    native = rec.get("policy_version") == "tt35-p2-domain-table-cell-proof.v1"
+    if "table_owner" in grouped or (native and "table_note" in grouped):
         cells = sorted(detail["record"]["cells"], key=lambda c: (c["row"], c["column"]))
         rows = defaultdict(list)
         for cell in cells:
@@ -67,7 +69,13 @@ def read(rid):
                 break
             rows[cell["row"]].append(links)
         else:
-            unit = dict(path=citation, role="table_owner", body=grouped["table_owner"], context=[], rows=list(rows.values()))
+            if not rows:
+                return units
+            if native:
+                width = len(rows[0])
+                if not width or any(len(v)!=width for v in rows.values()):
+                    return units
+            unit = dict(path=citation, role="table_owner", body=grouped["table_owner"] or grouped["table_note"], context=[], rows=list(rows.values()))
             if detail["record"].get("policy") == "tt35-training-table-row.v1":
                 rec = detail["record"]
                 selected = {x["row"] for x in rec["rows"]}

@@ -1,6 +1,7 @@
-"""Persistent search workers with a hard, process-level deadline (TC-11 30s)."""
+"""Persistent search workers with a hard, process-level deadline (default 90s, VTLS_SEARCH_TIMEOUT_S)."""
 
 import logging
+import os
 from multiprocessing import get_context
 from threading import Lock
 from time import monotonic
@@ -10,7 +11,17 @@ class DemoError(RuntimeError):
     pass
 
 
-SEARCH_TIMEOUT_S = 30
+def _search_timeout_seconds(default: float = 90.0) -> float:
+    raw = os.environ.get("VTLS_SEARCH_TIMEOUT_S")
+    if raw is None or not raw.strip():
+        return default
+    value = float(raw)
+    if value <= 0:
+        raise ValueError("VTLS_SEARCH_TIMEOUT_S must be positive")
+    return value
+
+
+SEARCH_TIMEOUT_S = _search_timeout_seconds(90.0)
 LOAD_TIMEOUT_S = 240
 LOG = logging.getLogger(__name__)
 LANE_MODES = {"bm25": ("bm25",), "model": ("dense", "hybrid", "hybrid_rerank")}

@@ -1,0 +1,410 @@
+/* Scoped strictly to #panel-compare so Tab 1 (Tra cứu) stays 100% identical to 8534. */
+
+#panel-compare .search-card {
+  padding: 14px 20px;
+}
+#panel-compare .query-row {
+  margin: 8px 0 8px;
+}
+#panel-compare textarea {
+  min-height: 56px;
+  padding: 9px 12px;
+  font-size: .96rem;
+}
+#panel-compare .options-bar {
+  padding-top: 8px;
+}
+#panel-compare .simple-suggestions {
+  margin: 0 0 6px;
+}
+
+#panel-compare .simple-dev54-note {
+  margin: 0 0 6px;
+  font-size: .82rem;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+#panel-compare .simple-advanced {
+  font-size: .86rem;
+  color: var(--muted);
+}
+#panel-compare .simple-advanced summary {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: .86rem;
+}
+#panel-compare .simple-advanced[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#panel-compare .simple-advanced .condition-option {
+  margin-top: 4px;
+  font-size: .84rem;
+}
+
+/* Main comparison card & single 4-row table */
+#panel-compare .simple-result-card {
+  margin-top: 10px;
+  padding: 12px 18px;
+}
+
+#panel-compare .simple-ref-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  font-size: .9rem;
+  color: var(--slate);
+}
+#panel-compare .simple-ref-text strong {
+  color: var(--navy);
+}
+#panel-compare .simple-ref-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#panel-compare .simple-ref-controls label {
+  font-size: .82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+#panel-compare .simple-ref-controls select {
+  min-height: 32px;
+  padding: 3px 8px;
+  font-size: .83rem;
+  max-width: 290px;
+}
+#panel-compare .simple-btn-sm {
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: .8rem;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+#panel-compare .simple-hint {
+  margin: 0 0 10px;
+  font-size: .86rem;
+  color: var(--muted);
+}
+
+#panel-compare .simple-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#panel-compare .simple-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: .93rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+#panel-compare .simple-table th,
+#panel-compare .simple-table td {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 8px 11px;
+  vertical-align: middle;
+  white-space: normal;
+  text-align: left;
+}
+#panel-compare .simple-table tr:last-child td {
+  border-bottom: 0;
+}
+#panel-compare .simple-table thead th {
+  background: var(--tint);
+  color: var(--navy);
+  font-weight: 700;
+  font-size: .86rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+#panel-compare .simple-table th.num,
+#panel-compare .simple-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+#panel-compare .simple-table th.ctr,
+#panel-compare .simple-table td.ctr {
+  text-align: center;
+  white-space: nowrap;
+}
+
+#panel-compare .simple-main-row {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+#panel-compare .simple-main-row:hover {
+  background: var(--surface-subtle);
+}
+#panel-compare .simple-method-name {
+  display: block;
+  font-weight: 700;
+  color: var(--navy);
+}
+#panel-compare .simple-method-desc {
+  display: block;
+  font-size: .79rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+#panel-compare .simple-top1-text {
+  color: var(--navy);
+  line-height: 1.38;
+}
+#panel-compare .simple-state-text {
+  color: var(--muted);
+  font-size: .86rem;
+}
+#panel-compare .simple-state-error {
+  color: var(--rose-text);
+  font-weight: 600;
+  font-size: .86rem;
+}
+#panel-compare .simple-rank-val {
+  font-weight: 700;
+  color: var(--navy);
+}
+#panel-compare .simple-rank-out {
+  color: var(--muted);
+  font-size: .86rem;
+}
+#panel-compare .simple-highlight {
+  background: #f0fdf4;
+  color: #065f46;
+  font-weight: 700;
+}
+#panel-compare .simple-mini-note {
+  display: block;
+  font-size: .72rem;
+  font-weight: 600;
+  color: #047857;
+  margin-top: 1px;
+}
+#panel-compare .simple-bench-table td.simple-best-cell {
+  font-weight: 800;
+  color: #065f46;
+  background: #f0fdf4;
+}
+
+/* Collapsible drawers (Details, Matrix, Benchmark) */
+#panel-compare .simple-drawer {
+  margin-top: 14px;
+  padding: 14px 18px;
+}
+#panel-compare .simple-drawer > summary {
+  font-size: .98rem;
+  font-weight: 700;
+  color: var(--blue);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#panel-compare .simple-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+#panel-compare .simple-drawer > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 140ms ease;
+}
+#panel-compare .simple-drawer:not([open]) > summary::after {
+  transform: rotate(-90deg);
+}
+#panel-compare .simple-drawer-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Sub-tabs inside "Xem kết quả chi tiết" */
+#panel-compare .simple-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#panel-compare .simple-subtab {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: .86rem;
+  font-weight: 600;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  color: var(--slate);
+}
+#panel-compare .simple-subtab[aria-selected="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+/* Hide noisy technical badges by default inside Compare Details ONLY!
+   Tab 1 (Tra cứu) is completely unaffected. */
+#panel-compare .type-pill,
+#panel-compare .simple-detail-wrap .result .result-badges {
+  display: none;
+}
+#panel-compare .simple-detail-wrap .top-answer {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+#panel-compare .simple-detail-wrap .result {
+  padding: 14px 16px;
+  margin: 10px 0;
+}
+#panel-compare .simple-detail-wrap .simple-hit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+#panel-compare .simple-origin-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 600;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+#panel-compare .simple-origin-pill[data-in="true"] {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #065f46;
+}
+#panel-compare .simple-hit-tech {
+  margin-top: 8px;
+  font-size: .8rem;
+  color: var(--muted);
+}
+#panel-compare .simple-hit-tech summary {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+#panel-compare .simple-hit-tech pre {
+  margin-top: 6px;
+  font-size: .75rem;
+}
+
+/* Matrix inside "Đối chiếu thêm các căn cứ" */
+#panel-compare .simple-cite-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+#panel-compare .simple-cite-btn:hover {
+  background: transparent;
+  color: var(--legal-blue-hover);
+}
+#panel-compare .simple-matrix-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  font-size: .84rem;
+  color: var(--muted);
+}
+#panel-compare .simple-source-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+#panel-compare .simple-source-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+/* Benchmark section inside "Xem kết quả đánh giá thực nghiệm" */
+#panel-compare .simple-bench-title {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+#panel-compare .simple-bench-sub {
+  font-size: .86rem;
+  color: var(--muted);
+  margin: 3px 0 12px;
+}
+#panel-compare .simple-takeaways {
+  margin: 12px 0 8px;
+  padding-left: 19px;
+  font-size: .9rem;
+  color: var(--slate);
+  line-height: 1.5;
+}
+#panel-compare .simple-takeaways li + li {
+  margin-top: 4px;
+}
+#panel-compare .simple-bench-caveat {
+  font-size: .83rem;
+  color: var(--muted);
+  margin: 6px 0 10px;
+}
+#panel-compare .simple-glossary {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  font-size: .85rem;
+}
+#panel-compare .simple-glossary summary {
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+#panel-compare .simple-glossary ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--slate);
+  line-height: 1.5;
+}
+#panel-compare .simple-glossary li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  #panel-compare .simple-table th,
+  #panel-compare .simple-table td {
+    padding: 8px 9px;
+    font-size: .85rem;
+  }
+  #panel-compare .simple-result-card,
+  #panel-compare .simple-drawer {
+    padding: 14px;
+  }
+}

@@ -1,48 +1,21 @@
-# Phụ lục triển khai hiện hành — 18/12/2026
+# Thực thi bản Simple trên nhánh tích hợp
 
-Tài liệu này bổ sung BRD/SRS/SDD/DDD và danh mục nguồn v1.1. Bản Word gốc giữ nguyên để bảo toàn thiết kế và lịch sử; không coi mọi mục thiết kế là đã triển khai.
+## Phiên bản
 
-## BRD
+`vtls-demo-v10.candidate.5-simple` chạy với corpus, BM25 và Dense **v10-candidate.4**, snapshot 01/01/2025. `data_config.json` trong demo khóa các manifest. Cờ experimental bật, release_eligible tắt, applicability pending_review. Đây là bằng chứng triển khai local. BRD, SRS, SDD và DDD vẫn mô tả yêu cầu và thiết kế đích.
 
-Sản phẩm bàn giao là web tra cứu pháp luật giao thông bằng câu hỏi tiếng Việt trên 7 nguồn, snapshot 01/01/2025. Có bốn phương thức truy hồi, so sánh, trích đoạn có nguồn và phần còn thiếu. Mốc demo được người dùng chấp nhận; không đồng nghĩa pháp luật hiện hành được xác minh hay đạt đúng mọi câu.
+## Từ trình duyệt đến chỉ mục
 
-## SRS
+1. `Mo_Demo.cmd` về gốc repo, chọn Python và gọi `demo_v10/launch.py`. Launcher kiểm mã qua `verify.py`, kiểm gói ngoài bằng loader, đặt môi trường từ launcher 8536, tạo tiến trình trực tiếp ở loopback và chỉ mở trình duyệt khi trang phản hồi. Dữ liệu ghi vào `.runtime/v105/state`. `sitecustomize.py` giới hạn truy cập runtime.
+2. `app.py` phục vụ web, FastAPI, trạng thái, tra cứu, nguồn và bảng đối chiếu. `deadline_workers.py` quản lý hàng đợi, hạn chờ và dừng worker. `service.py`, `candidate.py` và `demo.py` điều phối tra cứu và đọc lại. BM25 dùng adapter trong gói đã kiểm. Dense và Reranker dùng snapshot BGE khóa revision, chạy cục bộ qua Transformers.
+3. `v10_vectors.py` hợp nhất thứ hạng với RRF k=60. Bản Simple giữ xử lý ý định và luật xếp hạng của ứng viên .5, gồm `intent.py`, `legal_match.py` và `ranking.py`. Reranker chấm 10 ứng viên. Giữ các cờ LEGAL_MATCH, RESERVE_FILTER và HYBRID_DEMOTE của 8536. Không dùng Qdrant hay code prototype.
+4. `candidate.py`, `enrichment.py`, `compose.py` cùng các module kiểm điều kiện tạo thẻ, có thể đọc sâu 60 mỗi kênh. Không tính căn cứ bổ sung vào hạng của kết quả gốc. Consumer đọc theo record_id, không nối theo số dòng corpus. `v10_envelope.py` xử lý thông tin nguồn và hình có liên kết.
+5. `web/index.html`, `candidate.js`, `web/styles.css` và `web/simple-compare.*` giữ byte bản Simple trên đĩa. Thanh bên lọc theo văn bản và loại bản ghi. Tab so sánh đọc gợi ý và nhãn để hiển thị căn cứ đối chiếu, có thể chọn thủ công. API tra cứu nhận câu hỏi, phương pháp, Top-K, bộ lọc và tùy chọn thực thi. Không nạp nhãn xếp hạng từ giao diện.
 
-Đã có hai tab Tra cứu/So sánh & đánh giá, Top-K 3–10, lọc 7 nguồn/5 loại bản ghi, thẻ đủ/một phần/cần làm rõ/liên quan, đọc nguyên văn, bảng/ảnh và sao chép trích dẫn. API minh bạch mode yêu cầu/thực chạy, không fallback ngầm; thiếu backend/model trả 503. Worker có giới hạn 30 giây và đường trả 504. Một timeout thực tế vẫn được giữ trong benchmark.
+## Đối chiếu lịch sử
 
-Những yêu cầu chưa có bằng chứng đầy đủ, gồm độ đúng toàn bộ thẻ và rà độc lập toàn bộ nhãn, không được đổi thành đã đạt.
+Bản .3 tại HEAD trước tích hợp có 2.824 bản ghi. Báo cáo cũ trong `demo_v10/INTEGRATION_REPORT.md` và gói cũ chỉ là lịch sử. Bản ZIP Simple trước đây có tùy chọn so cấu hình 12+6. HTML thực tế tại thư mục 8536 đã bỏ nút này, vẫn còn phương án đối chiếu trong API và kiểm thử. Tích hợp giữ bản thư mục. Timeout truy vấn của launcher này là 90 giây, khác fixture TC-11 30 giây và phép đo đã lưu. Không suy từ replay ra độ trễ mới. Xem [hướng dẫn](RUNNING_DEMO.md) và [đánh giá](evaluation/V10_SUMMARY.md).
 
-## SDD
+## Bàn giao từ Git
 
-Đường phục vụ: Browser → FastAPI → worker → BM25S và Dense cosine NumPy → RRF k=60 → Cross-Encoder → bộ ghép và proof reader. SQLite/Qdrant là thiết kế hoặc pipeline lịch sử; demo không phải Qdrant live.
-
-Source chính demo_v10 giữ UI mới nhất. Bundle cục bộ mặc định staging/huy-step7-bundle-v10-003, runtime/HF_HOME tách ở .runtime/v10. Không commit weights, venv, bundle hoặc database. Cấu hình thử nghiệm pool 12+6 tách khỏi cấu hình gốc. Baseline v9/v6 được giữ.
-
-## DDD
-
-2.824 target records, 5 biểu diễn: chunk.v1, source-retrieval.v1, table-retrieval.v1, qcvn-sign-entry.v1, annex-structured-rule.v1. Bảng/ảnh không giả thành điều luật. Binding record_id, payload/content hash, internal_doc_id và vector row order phải khớp; Dense float32 2824×1024.
-
-Nguyên văn, locator, raw/quote hashes, ngữ cảnh cha, required_read, cells/bbox, linked_images và temporal_split_note được giữ. Schema gốc và raw không bị sửa hồi tố. experimental/pending_review không đổi thành human verified.
-
-## Source Inventory
-
-| Nguồn | Target records |
-| --- | ---: |
-| Luật 36/2024/QH15 | 744 |
-| NĐ168/2024/NĐ-CP | 877 |
-| Luật 35/2024/QH15 | 256 |
-| NĐ165/2024/NĐ-CP | 81 |
-| TT38/2024/TT-BGTVT | 48 |
-| TT51 và QCVN 41:2024 | 463 |
-| TT35/2024/TT-BGTVT | 355 |
-| Tổng | 2.824 |
-
-Đây là số record, không phải số điều luật hoặc độ phủ toàn văn. Giữ snapshot 01/01/2025 và các cảnh báo nội dung áp dụng thời kỳ khác. Vẫn có phần phụ lục/coverage pending.
-
-## Đánh giá
-
-Bộ câu hỏi 180 = Dev54 + Test126 theo nhóm ý định; 15 ca biên giữ riêng. Test đã dùng chẩn đoán. Mẫu Long hiện có 12 câu và 54 qrels accepted bởi AI; 15 thành phần pending bị loại mẫu số. human_review_event_recorded=false, legal_verified=false. Không dùng qrels trong runtime.
-
-Hybrid Recall@10 0,5297 so với BM25 0,4490 trên mẫu này; Dense Recall@10 cao nhất, Reranker MRR cao nhất nhưng có timeout/chậm hơn. Không ép mô hình mạnh hơn phải thắng mọi chỉ số.
-
-[Phụ lục trên Drive](https://docs.google.com/document/d/1husmYTnRoMZED2dQjGBYmHkM-m9a4mjM15kWQK61FzE/edit)
+[Manifest ZIP](../config/v105-packages.json) xác định ba gói ngoài Git. Bộ cài đối chiếu byte các tệp trùng với Git. Giữ nguyên xuống dòng trong demo và công cụ đánh giá. Báo cáo tích hợp .3 có phiên bản công khai dùng liên kết tương đối. [Manifest mã](../demo_v10/source-manifest.json) cập nhật mục tài liệu này. ZIP nguồn Bước 2 vẫn giữ nguyên để đối chiếu nội bộ. Không chép chồng hai bản. [Nghiệm thu 8536](evaluation/v105-final/README.md) dùng cùng mã thực thi và giao diện.

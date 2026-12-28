@@ -1,4 +1,4 @@
-"""Launcher for VTLS Demo v10 (port 8531, isolated .runtime/v10/hf-home, optional dense/reranker)."""
+"""Launcher for VTLS Demo v10 (port 8536, v10-candidate.5-simple, isolated .runtime/v105-simple/hf-home)."""
 import argparse
 import os
 import runpy
@@ -18,8 +18,8 @@ REPO_ROOT = ROOT.parent
 
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--port", type=int, default=8531)
-    cli.add_argument("--bundle-dir", type=Path, help="Đường dẫn thư mục gói v10-003 hoặc file ZIP")
+    cli.add_argument("--port", type=int, default=8536)
+    cli.add_argument("--bundle-dir", type=Path, help="Đường dẫn thư mục gói corpus .4 hoặc file ZIP")
     cli.add_argument("--model-cache", type=Path, help="Thư mục cache HF cho BGE-M3 và Reranker")
     cli.add_argument("--hf-hub-cache", type=Path, help="Đường dẫn HF_HUB_CACHE")
     cli.add_argument("--reranker-snapshot", type=Path, help="Đường dẫn snapshot reranker cục bộ")
@@ -28,8 +28,8 @@ def main() -> int:
     cli.add_argument("--serve-direct", action="store_true", help=argparse.SUPPRESS)
     args = cli.parse_args()
 
-    if args.port in {8515, 8524, 8525, 8526, 8529, 8530} or not 1024 <= args.port <= 65535:
-        cli.error("Cần chọn cổng thử riêng trong khoảng 1024-65535 (tránh 8515, 8524-8526, 8529, 8530).")
+    if args.port in {8515, 8524, 8525, 8526, 8529, 8530, 8531, 8532, 8533, 8534, 8535} or not 1024 <= args.port <= 65535:
+        cli.error("Cần chọn cổng thử riêng trong khoảng 1024-65535 (tránh 8515, 8524-8526, 8529-8535).")
     explicit_bundle = args.bundle_dir or os.environ.get("VTLS_V10_BUNDLE_DIR")
     if explicit_bundle is not None and not Path(explicit_bundle).exists():
         cli.error(f"Không tìm thấy bundle v10 đã chỉ định: {explicit_bundle}")
@@ -41,7 +41,7 @@ def main() -> int:
         cli.error(f"Kiểm tra mã nguồn demo v10 thất bại: {exc}")
 
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
-    state = Path(os.environ.get("VTLS_STATE_DIR", str(REPO_ROOT / ".runtime/v10"))).resolve()
+    state = Path(os.environ.get("VTLS_STATE_DIR", str(REPO_ROOT / ".runtime/v105/state"))).resolve()
     if state.is_relative_to(ROOT):
         cli.error("VTLS_STATE_DIR phải nằm ngoài thư mục mã nguồn demo_v10.")
     state.mkdir(parents=True, exist_ok=True)
@@ -67,6 +67,15 @@ def main() -> int:
     if args.reranker_snapshot:
         os.environ["VTLS_RERANKER_SNAPSHOT"] = str(args.reranker_snapshot.resolve())
 
+    if args.hf_hub_cache and not args.model_cache:
+        os.environ.pop("VTLS_MODEL_CACHE", None)
+    os.environ.setdefault("VTLS_EVAL_DIR", str(REPO_ROOT / "evaluation/v105/display"))
+    for key, value in {
+        "VTLS_RERANK_POOL": "10", "VTLS_CARD_POOL_DEPTH": "60", "VTLS_LEGAL_MATCH": "1",
+        "VTLS_RESERVE_FILTER": "1", "VTLS_HYBRID_DEMOTE": "1", "VTLS_SEARCH_TIMEOUT_S": "90",
+    }.items():
+        os.environ[key] = value
+
     if args.serve_direct:
         os.environ["VTLS_AUDIT_RUNTIME"] = "1"
         if str(ROOT) not in sys.path:
@@ -89,6 +98,32 @@ def main() -> int:
         except OSError:
             cli.error(f"Cổng {args.port} đang được sử dụng; hãy dùng cổng khác với --port.")
 
+    if not args.fixture_dir:
+        from importlib.util import find_spec
+        from bundle_loader import resolve_bundle_dir, resolve_model_caches, local_cache_root
+
+        missing = [k for k in ("fastapi", "uvicorn", "numpy", "scipy", "bm25s") if not find_spec(k)]
+        if missing:
+            cli.error("Thiếu " + ", ".join(missing) + ". Xem docs/RUNNING_DEMO.md để cài thư viện.")
+        try:
+            bundle = resolve_bundle_dir(args.bundle_dir)
+        except (OSError, ValueError) as exc:
+            cli.error(f"{exc} Chạy scripts/prepare_v105.py --from-dir THU_MUC_DU_LIEU.")
+        os.environ["VTLS_V10_BUNDLE_DIR"] = str(bundle)
+        os.environ.setdefault("HF_HUB_CACHE", str(local_cache_root()))
+        validation = subprocess.run([sys.executable, "-X", "utf8", "-B", str(ROOT / "verify.py"),
+                                     "--bundle-dir", str(bundle)])
+        if validation.returncode:
+            cli.error("Gói corpus, BM25 hoặc Dense không hợp lệ. Kiểm tra bộ .4 bằng scripts/prepare_v105.py.")
+        if not (bundle / "dense/dense_manifest.json").is_file():
+            print("Thiếu Dense. Cần đủ ba thư mục dataset, bm25, dense. Xem docs/RUNNING_DEMO.md.", flush=True)
+        caches = resolve_model_caches(bundle)
+        for key in ("dense_snapshot", "reranker_snapshot"):
+            if not caches[key]:
+                print(f"Thiếu {key}. Kiểm tra VTLS_MODEL_CACHE hoặc chạy scripts/setup_v10_models.py.", flush=True)
+        if not all(find_spec(k) for k in ("torch", "transformers")):
+            print("Thiếu thư viện model. Xem docs/RUNNING_DEMO.md, các chế độ liên quan sẽ không khả dụng.", flush=True)
+
     command = [
         sys.executable,
         "-X",
@@ -104,7 +139,7 @@ def main() -> int:
 
     url = f"http://127.0.0.1:{args.port}/"
     print(
-        f"Demo v10 (v10-candidate.3 | 2.824 bản ghi | Snapshot 2025-01-01): {url}\n"
+        f"Demo v10 (v10-candidate.5-simple | 2.830 bản ghi | Snapshot 2025-01-01): {url}\n"
         f"State/HF_HOME: {state}",
         flush=True,
     )

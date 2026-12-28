@@ -1,88 +1,71 @@
 # Vietnamese Traffic Legal Semantic Search
 
-Web tra cứu pháp luật giao thông bằng câu hỏi tiếng Việt, thực hiện **Project 2: BM25, Dense Retrieval, Hybrid Retrieval và Cross-Encoder Reranker**.
+Project 2 tra cứu pháp luật giao thông bằng tiếng Việt. Bản chính trên nhánh tích hợp local là **v10-candidate.5-simple**, dùng 2.830 bản ghi của 7 nguồn tại mốc 01/01/2025. Corpus và hai chỉ mục giữ phiên bản v10-candidate.4.
 
-**Bản chính:** v10-candidate.3, **2.824 bản ghi / 7 nguồn / snapshot 01/01/2025**. Mã demo và giao diện hiện hành nằm trong `demo_v10/`; các prototype cũ được giữ riêng để đối chiếu.
+Mục tiêu của Project 2 là so sánh cách tìm căn cứ theo từ khóa và theo nghĩa trên cùng câu hỏi. Phạm vi gồm Luật 35 và 36/2024/QH15, Nghị định 165 và 168/2024/NĐ-CP, Thông tư 35, 38 và 51/2024/TT-BGTVT, gồm nội dung QCVN 41 trong nguồn TT51. Bộ dữ liệu là tập ứng viên thử nghiệm, chưa xác minh hiệu lực từng điều khoản.
+
+## Từ câu hỏi đến căn cứ
+
+Trình duyệt gọi FastAPI trên máy cá nhân. Worker BM25S tìm theo từ khóa. Dense dùng BGE-M3 và vector cục bộ. Hybrid kết hợp hai kênh qua RRF với k=60, có xử lý truy vấn và quy tắc theo miền. Chế độ cuối dùng BGE Reranker v2 M3 xếp lại 10 ứng viên. Thẻ trả lời có thể đọc thêm ngoài Top-K, nối nguồn theo `record_id`. Không cần dịch vụ Qdrant.
+
+## Cài lần đầu
+
+Dùng Windows x64, Python 3.11 x64, khuyến nghị 16 GB RAM và ít nhất 10 GB đĩa trống. Lấy mã Simple cùng ba ZIP ngoài Git từ người bàn giao. [Danh mục tài nguyên](docs/DRIVE_INDEX.md) đang chờ URL và quyền truy cập. Đặt `vtls-bundle-v10-004.zip`, `vtls-dense-v10-004.zip`, `vtls-evaluation-dev54-v105.zip` trong cùng thư mục. Kiểm theo [manifest](config/v105-packages.json). Từ gốc bản mã mới, dùng PowerShell và dừng nếu một bước trả lỗi.
+
+```powershell
+$packs = 'D:\VTLS packages'
+py -3.11 -I -m venv .venv-v10
+$py = '.\.venv-v10\Scripts\python.exe'
+& $py -I -m pip --isolated install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.14.1 --no-deps
+& $py -I -m pip --isolated install --only-binary=:all: -r requirements-v105-win-py311.txt
+& $py -I -m pip check
+& $py -I -B -c "import torch, transformers, bm25s, fastapi; print(torch.__version__, torch.ones(2)+1)"
+& $py -I -X utf8 -B scripts/install_v105.py --packages $packs
+& $py -E -s -X utf8 -B demo_v10/verify.py
+& $py -I -X utf8 -B scripts/prepare_v105_models.py --download
+```
+
+Lần đầu cần mạng để cài thư viện và tải hai model đã ghim, hoặc dùng [hướng dẫn cài offline](docs/RUNNING_DEMO.md). Khi đã đủ tài nguyên có thể mở lại offline.
 
 ## Mở demo
 
-Sau khi chuẩn bị dữ liệu và model một lần, nhấp đúp **Mo_Demo.cmd** hoặc chạy từ gốc repository:
+Trên máy đã chuẩn bị dữ liệu và mô hình, nhấp đúp **Mo_Demo.cmd** hoặc chạy từ PowerShell ở gốc repository.
 
 ```powershell
 .\Mo_Demo.cmd
 ```
 
-Trình duyệt mở **http://127.0.0.1:8531/**. Chờ từng chế độ báo sẵn sàng và giữ terminal chạy; dùng **Ctrl+C** để dừng. Đổi cổng bằng `.\Mo_Demo.cmd --port 8532`. Không dùng lệnh Streamlit của prototype để mở v10.
+Mở [demo local](http://127.0.0.1:8536/). Đợi các phương pháp cần dùng sẵn sàng. Nếu cổng bận, dùng `.\Mo_Demo.cmd --port 8540` khi 8540 còn trống. Máy mới cần [chuẩn bị tài nguyên trước](docs/RUNNING_DEMO.md). Bản Git cần các gói trên để dùng đúng nguồn và chỉ mục .4.
 
-**Máy mới:** xem [hướng dẫn cài đặt đầy đủ](docs/RUNNING_DEMO.md): Python 3.11, thư viện được ghim, hai ZIP corpus/Dense trên Drive, chuẩn bị bundle, cache model và kiểm tra trước khi mở. Clone Git chưa có dữ liệu và weights.
+## Cách trình bày
 
-## Demo có những gì?
+- **Tra cứu** mở mặc định Hybrid với 10 kết quả. Chọn 3–10 kết quả, lọc theo văn bản hoặc loại bản ghi, mở căn cứ và kiểm cả đoạn dẫn, ngoại lệ, nội dung đọc kèm. Có thể sao chép trích dẫn.
+- **So sánh & đánh giá** chạy cùng câu hỏi qua BM25, Dense, Hybrid RRF và Hybrid + Reranker. Dùng gợi ý vượt tốc độ, đổi căn cứ so sánh rồi xem hạng. Với câu tự do, chọn căn cứ thủ công trong ma trận. Bảng thực nghiệm bên dưới dùng kết quả Dev54 đã lưu.
+- Hạng phản ánh thứ tự truy hồi. Thẻ có thể lấy thêm căn cứ ngoài Top-K. Cần kiểm nguồn khi dùng kết quả, nhất là khi còn thiếu thông tin.
 
-| Chức năng | Nội dung |
-| --- | --- |
-| Tra cứu | BM25, Dense BGE-M3, Hybrid RRF k=60, Hybrid + Reranker |
-| Điều khiển | Top-K **3–10**, lọc văn bản và loại bản ghi |
-| Thẻ trả lời | Trích đoạn có nguồn theo từng vế, điều kiện và phần còn thiếu |
-| Đọc căn cứ | Nguyên văn, ngữ cảnh cha, mục đọc kèm, bảng/ảnh biển báo, mở nguồn và sao chép |
-| So sánh | Cùng câu hỏi, Top-K, bộ lọc và cấu hình cho các chế độ |
+## Nghiệm thu Dev54 ngày 28/12/2026
 
-Thẻ có thể lấy thêm căn cứ ngoài Top-K; phần đó được ghi riêng và không đổi hạng truy hồi gốc. Điểm BM25/cosine/RRF/Cross-Encoder khác thang đo, không so trực tiếp trị số. Tùy chọn pool 12 RRF + tối đa 6 Dense là thử nghiệm, tách khỏi cấu hình gốc.
+Bản cài sạch 8536 chạy 216 truy vấn HTTP sau khi làm nóng. Mỗi phương pháp chạy 54 câu, Top-10, không lọc. Cả bốn phương pháp đều không gặp lỗi, timeout hoặc fallback trong lượt đo.
 
-## Dữ liệu và cấu hình
+| Phương pháp | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | Hit@1 | p50 HTTP (ms) | p95 HTTP (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BM25 | 29,81% | 42,96% | 0,6107 | 0,4354 | 25/54 | 67,87 | 157,66 |
+| Dense | 38,11% | 52,89% | 0,7328 | 0,5551 | 35/54 | 459,07 | 683,43 |
+| Hybrid RRF | 44,25% | 58,21% | 0,8812 | 0,6444 | 43/54 | 369,99 | 589,20 |
+| Hybrid + Reranker | 50,33% | 58,21% | 0,9414 | 0,6868 | 48/54 | 7444,04 | 10950,08 |
 
-| Nguồn | Bản ghi |
-| --- | ---: |
-| Luật 36/2024/QH15 | 744 |
-| NĐ168/2024/NĐ-CP | 877 |
-| Luật Đường bộ 35/2024/QH15 | 256 |
-| NĐ165/2024/NĐ-CP | 81 |
-| TT38/2024/TT-BGTVT | 48 |
-| TT51/2024/TT-BGTVT và QCVN 41:2024 | 463 |
-| TT35/2024/TT-BGTVT | 355 |
-| **Tổng** | **2.824** |
+Hybrid tăng **15,25 điểm phần trăm Recall@10** so với BM25. Trong 54 câu, 29 câu tăng, 22 hòa và 3 giảm. Reranker đưa Hit@1 từ 43/54 lên 48/54, giữ nguyên tập Top-10 ở 54/54 câu. Chi phí p95 tăng khoảng 10,36 giây so với Hybrid.
 
-Bản ghi gồm điều khoản, vùng nguồn, bảng, biển báo và quy tắc phụ lục; số record không tương đương số điều luật hoặc độ phủ toàn văn. Demo phục vụ bằng BM25S và cosine NumPy cục bộ, **không phải Qdrant live**.
+Bảng trong giao diện giữ Variant C trên 8534. Hai lượt cho cùng thứ hạng và chất lượng truy hồi, với thời gian đo riêng. [Báo cáo và dữ liệu từng câu](docs/evaluation/v105-final/README.md) hướng dẫn tái lập cả hai mốc. Hit@10 chỉ cho biết có căn cứ dương trong mười kết quả. Để đánh giá câu trả lời, cần kiểm đủ từng vế, điều kiện và nguồn. Ưu tiên tiếp theo là rà những thẻ còn thiếu bằng chứng và đo trên bộ độc lập mới.
 
-- Dense: `BAAI/bge-m3`, revision `5617a9f61b028005a4858fdac845db406aefb181`.
-- Reranker: `BAAI/bge-reranker-v2-m3`, revision `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e`.
-- Thiếu model/vector hoặc lỗi nạp model: trả **503 MODE_UNAVAILABLE**, không fallback ngầm sang BM25.
-- Corpus/BM25 v10 (tài liệu/gói nội bộ trên Drive) và Dense v10 (tài liệu/gói nội bộ trên Drive) giữ ngoài Git; checksum và lệnh chuẩn bị nằm trong hướng dẫn cài đặt.
+## Tài liệu
 
-## Kết quả đánh giá Project 2
+| Nội dung | Tài liệu |
+|---|---|
+| Môi trường, dữ liệu, mở lại và xử lý lỗi | [RUNNING_DEMO](docs/RUNNING_DEMO.md) |
+| Phiên bản và giới hạn | [PROJECT_STATUS](docs/PROJECT_STATUS.md) |
+| Mã, worker và hợp đồng dữ liệu | [IMPLEMENTATION_V10](docs/IMPLEMENTATION_V10.md) |
+| Bảng Dev54 và tái tính log | [V10_SUMMARY](docs/evaluation/V10_SUMMARY.md) |
+| Lịch sử các nhánh và tài liệu nhóm | [Đối chiếu](docs/BRANCH_INTEGRATION.md) · [Mục lục](docs/DRIVE_INDEX.md) |
 
-**Chất lượng:** mẫu **12 câu Dev thuộc 7 nguồn**, với 54 qrels được AI rà kỹ thuật; chưa được người rà pháp lý xác nhận. Có 15 thành phần pending bị loại khỏi mẫu số và 42 câu Dev chưa có nhãn rà trong gói. **Độ trễ:** 54 yêu cầu/mode, gồm ghép thẻ và lỗi.
-
-| Chế độ | Recall@5 | Recall@10 | MRR@10 | nDCG@10 | p95 HTTP |
-| --- | ---: | ---: | ---: | ---: | --- |
-| BM25 | 0,3217 | 0,4490 | 0,6389 | 0,4101 | 191 ms |
-| Dense | 0,3477 | **0,5464** | 0,5794 | 0,4731 | 1,06 s |
-| Hybrid RRF | 0,4102 | 0,5297 | 0,6627 | **0,5099** | 590 ms |
-| Hybrid + Reranker | **0,4269** | 0,4741 | **0,8056** | 0,5086 | 25,79 s |
-
-Trong mẫu này, Hybrid hơn BM25 **8,07 điểm phần trăm Recall@10**; Dense có Recall@10 cao nhất, Reranker có MRR cao nhất. Trong 216 lượt HTTP có **215 thành công, 1 timeout** tại Q042/Reranker. Không quy các chỉ số này thành tỷ lệ câu trả lời đúng trên toàn bộ 180 câu hoặc mọi câu hỏi.
-
-Xem [phạm vi và cách tái tính](docs/evaluation/V10_SUMMARY.md). Gói bàn giao Hùng (tài liệu/gói nội bộ trên Drive) và Long (tài liệu/gói nội bộ trên Drive) giữ trên Drive theo quyền hiện có.
-
-## Tài liệu và mã nguồn
-
-| Đường dẫn | Vai trò |
-| --- | --- |
-| `demo_v10/` | Demo chính: UI, API, worker, truy hồi và ghép căn cứ |
-| `src/`, `schemas/`, `scripts/` | Pipeline, schema và công cụ |
-| [Hướng dẫn chạy](docs/RUNNING_DEMO.md) | Cài đặt máy mới, chuẩn bị artifact/model và xử lý lỗi |
-| [Trạng thái dự án](docs/PROJECT_STATUS.md) | Bản hiện hành, bằng chứng và giới hạn |
-| [Đối chiếu các nhánh](docs/BRANCH_INTEGRATION.md) | Nhánh đã tích hợp và cách giữ prototype lịch sử |
-| [Mục lục Drive](docs/DRIVE_INDEX.md) | Tổng quan, hướng dẫn, đánh giá và tài liệu thiết kế |
-| [Phụ lục triển khai](docs/IMPLEMENTATION_V10.md) | Đối chiếu BRD/SRS/SDD/DDD với triển khai thực tế |
-| `docs/archive/` | Bàn giao/prototype lịch sử; không phải bản chạy chính |
-| `demo_v9/`, `v6_demo/` | Baseline v9/v6 giữ để quay lại |
-
-Drive dự án (tài liệu/gói nội bộ trên Drive) và bảng đánh giá hiện hành (tài liệu/gói nội bộ trên Drive).
-
-## Kiểm chứng và giới hạn
-
-Hosted CI kiểm cú pháp source, baseline, chuẩn bị ZIP và fixture v10 không cần weights. Bộ kiểm v10 đầy đủ cần artifact/cache model; CI xanh không thay cho suy luận bốn model thật hoặc kiểm trình duyệt trên máy trình bày.
-
-Corpus vẫn `experimental`, `applicability=pending_review`, `release_eligible=false`. Hạng 1 hoặc trạng thái full của bộ ghép không tự chứng minh câu trả lời đủ và đúng pháp lý. Test126 từng dùng chẩn đoán, không còn là test mù độc lập.
-
-Không commit venv, cache, database hoặc bundle giải nén. Giữ raw, artifact, model pin và nhãn bất biến. Khi cập nhật main trên máy cá nhân, giữ thay đổi đang làm trước; không reset/clean chỉ để chạy demo.
+Dev54 là tập phát triển có người rà với AI hỗ trợ. Test126 từng được dùng chẩn đoán. Hệ thống còn thử nghiệm, chưa nghiệm thu độ chính xác 90% hoặc xác minh hiệu lực pháp lý.

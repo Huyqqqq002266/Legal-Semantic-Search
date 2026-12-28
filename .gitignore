@@ -235,3 +235,11 @@ qdrant_db/
 /artifacts/evaluation/
 /.model-cache-v10/
 /demo_v10/bundle/
+
+# Install the locked Dev54 pack separately. Keep reviewer material outside Git.
+/evaluation/v105/*
+!/evaluation/v105/.gitattributes
+!/evaluation/v105/score_dev54.py
+!/evaluation/v105/verify.py
+/vtls-*.zip
+/v10-final-*.zip

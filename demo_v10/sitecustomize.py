@@ -15,7 +15,7 @@ if os.environ.get("VTLS_AUDIT_RUNTIME") == "1":
     _hf_home.mkdir(parents=True, exist_ok=True)
 
     _read_only_roots = [_root]
-    for _key in ("VTLS_V10_BUNDLE_DIR", "VTLS_MODEL_CACHE", "HF_HUB_CACHE", "VTLS_RERANKER_SNAPSHOT"):
+    for _key in ("VTLS_EVAL_DIR", "VTLS_V10_BUNDLE_DIR", "VTLS_MODEL_CACHE", "HF_HUB_CACHE", "VTLS_RERANKER_SNAPSHOT"):
         if os.environ.get(_key):
             _read_only_roots.append(Path(os.environ[_key]).resolve())
 

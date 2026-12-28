@@ -24,3 +24,16 @@ docs/reviews/BM25_Long_Dev_Review_2026-11-19/v6-candidate-run-001/review_queue.x
 
 # Imported public handoff snapshots retain their original byte layout.
 /docs/archive/** -text whitespace=cr-at-eol
+
+# Preserve authenticated Simple source on Windows.
+/demo_v10/** whitespace=cr-at-eol
+
+# Keep deployment and published acceptance assets reproducible on Windows.
+/Mo_Demo.cmd text eol=crlf
+/Mo_Demo_V10.cmd text eol=crlf
+/config/v105-*.json text eol=lf
+/scripts/*v105*.py text eol=lf
+/tests/test_v105*.py text eol=lf
+/requirements-v105-win-py311.txt text eol=lf
+/docs/evaluation/v105-final/*.csv -text whitespace=cr-at-eol
+/docs/evaluation/v105-final/*.json text eol=lf

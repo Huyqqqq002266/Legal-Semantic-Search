@@ -1,0 +1,45 @@
+{
+  "schema": "dev54-public-projection.v1",
+  "run": "Simple 8536 / 2026-12-28",
+  "input_zip": "078915a58954e43d135e5c72e34e91cb917b95558daa53d52c8a2cef67430eb7",
+  "files": {
+    "final-metrics.csv": {
+      "rows": 4,
+      "omitted": [],
+      "original_sha256": "c730bfc978b8703699dfae1e95464448ed16e0c5b7ca23dd0c5f06454b72c09e",
+      "public_sha256": "c730bfc978b8703699dfae1e95464448ed16e0c5b7ca23dd0c5f06454b72c09e"
+    },
+    "final-per-query.csv": {
+      "rows": 216,
+      "omitted": [
+        "question"
+      ],
+      "original_sha256": "8016a7fe7164320a2d3c99ffe3d1a474ea8851c8751fd3e1d78d1f03c16942c6",
+      "public_sha256": "aa05433f81a65b8144407d578fd0c9cdbec06c8e5ef3d3a50c830500f362c753"
+    },
+    "mode-comparison.csv": {
+      "rows": 20,
+      "omitted": [],
+      "original_sha256": "774502a49d02b3533cffb5d6ca546ee1cb658012994252cc33df0efe9f952c2b",
+      "public_sha256": "774502a49d02b3533cffb5d6ca546ee1cb658012994252cc33df0efe9f952c2b"
+    },
+    "intent-analysis.csv": {
+      "rows": 72,
+      "omitted": [],
+      "original_sha256": "77b021aa56493baa9a30b6ea21d740c954f27b0036adfcc78e2ac04142e1f6fc",
+      "public_sha256": "77b021aa56493baa9a30b6ea21d740c954f27b0036adfcc78e2ac04142e1f6fc"
+    },
+    "latency.csv": {
+      "rows": 216,
+      "omitted": [
+        "start",
+        "end",
+        "error",
+        "ram_free_before",
+        "ram_free_after"
+      ],
+      "original_sha256": "19efa014c8fe500ea7f51831d749745da3c0dbb10110185136ea04997cdb4f4e",
+      "public_sha256": "a102461887db043502525a0b8926ddfbf5d5a3963f2ddac5be93b53a91cb3277"
+    }
+  }
+}

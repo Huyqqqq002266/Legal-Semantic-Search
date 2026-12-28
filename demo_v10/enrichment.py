@@ -21,7 +21,7 @@ def queries(query):
     return result[:3]
 
 
-def collect(query, hits, mode, law, active, vectors, trace, carriers, record_type=None):
+def collect(query, hits, mode, law, active, vectors, trace, carriers, record_type=None, card_pool_depth=20):
     from compose import expand
 
     seen = {h["record_id"] for h in hits}
@@ -43,7 +43,9 @@ def collect(query, hits, mode, law, active, vectors, trace, carriers, record_typ
 
     pool_trace = trace
     if mode in {"hybrid", "hybrid_rerank"}:
-        if not pool_trace or "dense_top20" not in pool_trace:
+        # Reuse the active Hybrid pool trace directly when supplied so we never
+        # re-encode the query or mix scores from a stale un-improved RRF pool.
+        if not pool_trace or ("rrf_top20" not in pool_trace and "dense_top20" not in pool_trace):
             with vectors.compute_lock:
                 rr = vectors.hf.search_hybrid_rrf(
                     active.adapter, active.state, vectors.dense, vectors.encoder, query,
@@ -54,12 +56,12 @@ def collect(query, hits, mode, law, active, vectors, trace, carriers, record_typ
                 if (not law or h["law_id"] == law) and (not record_type or h["record_type"] == record_type)
             ]
             pool_trace = dict(
-                dense_top20=sorted(scoped, key=lambda h: h["dense_rank"])[:60],
-                rrf_top20=scoped[:60],
-                dense_top60=sorted(scoped, key=lambda h: h["dense_rank"])[:60],
-                rrf_top60=scoped[:60],
+                dense_top20=sorted(scoped, key=lambda h: h["dense_rank"])[:card_pool_depth],
+                rrf_top20=scoped[:card_pool_depth],
             )
-            calls.append(dict(channel="same_query_rrf60_dense60", query=query))
+            calls.append(dict(channel=f"same_query_rrf{card_pool_depth}_dense{card_pool_depth}", query=query))
+        else:
+            calls.append(dict(channel=f"active_hybrid_top{card_pool_depth}_reused", query=query))
         include(expand(query, hits, pool_trace, active.mapping, carriers, law, record_type), "retrieved_or_source_reference", query)
     else:
         if mode == "bm25":

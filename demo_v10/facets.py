@@ -37,8 +37,8 @@ def additional(query, hits, read):
         for u in units:
             card.put("Hình thức học · đúng nhóm hạng trong đoạn dẫn", u, context=True)
         if re.search("thoi gian|bao lau|bao nhieu ngay|khong qua", q):
-            card.missing.append("Thời lượng toàn khóa và phụ lục chương trình tương ứng chưa đủ closure nguồn")
-        card.missing.extend(dat_requirements(q))
+            card.missing.append("Chưa tìm đủ căn cứ về thời hạn khóa học theo từng hạng")
+        card.missing.extend(dat_requirements(query))
         if units:
             return card.finish()
     if re.search(r"nong do con|ruou bia", q) and vehicle(q) in {"car", "moto"}:
